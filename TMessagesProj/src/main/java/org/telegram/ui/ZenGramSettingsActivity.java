@@ -77,7 +77,7 @@ public class ZenGramSettingsActivity extends BaseFragment {
         addSwitch(context, "Предпочтение: скрыть набор текста", "Локальный переключатель; фактическое поведение зависит от протокола и пока не изменяется им.", "ghost_typing", false);
         addSwitch(context, "Визуальные функции Premium", "Локальное оформление без выдачи серверного Premium.", "premium_visual", true);
         addSwitch(context, "Архив удалённых сообщений", "Пока сохраняет только предпочтение. Перехват и архивирование удалённых сообщений ещё не реализованы.", "ghost_deleted", false);
-        addButton(context, "Открыть системные настройки конфиденциальности", v -> presentSettingFragment(new PrivacySettingsActivity()));
+        addButton(context, "Открыть системные настройки конфиденциальности", v -> presentFragment(new PrivacySettingsActivity()));
 
         addHeader(context, "СТИЛЬ ОБЩЕНИЯ");
         addInfo(context, "Выбор сохраняется на устройстве. Он станет основой для оформления текстовых подсказок ZenGram; автоматическое изменение отправляемых сообщений пока не включено.");
