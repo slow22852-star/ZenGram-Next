@@ -1,0 +1,36 @@
+name: Import Telegram Android source
+on:
+  push:
+    paths:
+      - '.github/workflows/import-telegram.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout ZenGram-Next
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Import official Telegram Android 13.4.6 source
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          UPSTREAM_SHA="4a0740dc2a41e53bbb563eee9dafdcf3999bb8d7"
+          git clone --no-filter https://github.com/TelegramMessenger/Telegram-Android.git /tmp/telegram
+          cd /tmp/telegram
+          git checkout "$UPSTREAM_SHA"
+          git submodule update --init --recursive
+          cp "$GITHUB_WORKSPACE/.github/workflows/import-telegram.yml" /tmp/import-telegram.yml
+          mkdir -p .github/workflows
+          cp /tmp/import-telegram.yml .github/workflows/import-telegram.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Import official Telegram Android 13.4.6 (7421) as ZenGram base" || true
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/slow22852-star/ZenGram-Next.git"
+          git push --force origin HEAD:main
