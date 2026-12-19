@@ -72,13 +72,15 @@ public class ZenGramSettingsActivity extends BaseFragment {
 
         addHeader(context, "РЕЖИМ ПРИЗРАКА");
         addSwitch(context, "Режим призрака", "Включает выбранные ниже параметры приватности.", "ghost_enabled", false);
-        addSwitch(context, "Не отправлять прочтение", "Telegram может всё равно отмечать прочтение в отдельных типах чатов.", "ghost_read", false);
-        addSwitch(context, "Скрывать «в сети»", "Учитывает серверные настройки конфиденциальности Telegram.", "ghost_online", false);
-        addSwitch(context, "Скрывать набор текста", "Не гарантируется для всех чатов и версий протокола.", "ghost_typing", false);
+        addSwitch(context, "Предпочтение: скрыть прочтение", "Сохраняет локальную настройку. Само по себе не отключает серверные отметки прочтения.", "ghost_read", false);
+        addSwitch(context, "Предпочтение: скрыть статус онлайн", "Для реального скрытия используй системные настройки конфиденциальности Telegram.", "ghost_online", false);
+        addSwitch(context, "Предпочтение: скрыть набор текста", "Локальный переключатель; фактическое поведение зависит от протокола и пока не изменяется им.", "ghost_typing", false);
         addSwitch(context, "Визуальные функции Premium", "Локальное оформление без выдачи серверного Premium.", "premium_visual", true);
-        addSwitch(context, "Сохранять удалённые сообщения", "Локальная история доступна только для сообщений, полученных после включения.", "ghost_deleted", false);
+        addSwitch(context, "Архив удалённых сообщений", "Пока сохраняет только предпочтение. Перехват и архивирование удалённых сообщений ещё не реализованы.", "ghost_deleted", false);
+        addButton(context, "Открыть системные настройки конфиденциальности", v -> presentSettingFragment(new PrivacySettingsActivity()));
 
         addHeader(context, "СТИЛЬ ОБЩЕНИЯ");
+        addInfo(context, "Выбор сохраняется на устройстве. Он станет основой для оформления текстовых подсказок ZenGram; автоматическое изменение отправляемых сообщений пока не включено.");
         addChoice(context, "Деловой", "Формальная и аккуратная манера.", "business");
         addChoice(context, "Обычный", "Стандартный стиль по умолчанию.", "normal");
         addChoice(context, "Фембой", "Лёгкая игривая манера общения.", "femboy");
