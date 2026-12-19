@@ -156,6 +156,16 @@ android {
     }
 
     defaultConfig {
+        // ZenGram API credentials are injected by GitHub Actions environment variables.
+        // Never commit API credentials to the repository.
+        def zenApiId = System.getenv("TELEGRAM_API_ID") ?: "0"
+        def zenApiHash = System.getenv("TELEGRAM_API_HASH") ?: ""
+        if (!(zenApiId ==~ /[0-9]+/)) {
+            throw new GradleException("TELEGRAM_API_ID must contain digits only")
+        }
+        buildConfigField "int", "ZEN_TELEGRAM_API_ID", zenApiId
+        buildConfigField "String", "ZEN_TELEGRAM_API_HASH", "\"${zenApiHash}\""
+
         minSdk 23
 
         vectorDrawables.generatedDensities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi']
