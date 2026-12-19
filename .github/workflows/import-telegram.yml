@@ -8,6 +8,7 @@ permissions:
   contents: write
 jobs:
   import:
+    if: false # Source import completed; prevents accidental overwrite of ZenGram customizations.
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout ZenGram-Next
