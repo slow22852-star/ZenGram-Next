@@ -29,26 +29,32 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          SDK_ROOT="/usr/local/lib/android/sdk"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           if [[ ! -d "$SDK_ROOT" ]]; then
-            echo "::error::Preinstalled Android SDK not found at $SDK_ROOT"
+            echo "::error::Android SDK directory not found: $SDK_ROOT"
             exit 1
           fi
+          SDKMANAGER="$(find "$SDK_ROOT" -type f -name sdkmanager -perm -u+x 2>/dev/null | head -n 1 || true)"
+          if [[ -z "$SDKMANAGER" ]]; then
+            echo "::error::sdkmanager was not found inside $SDK_ROOT"
+            echo "Available cmdline-tools directories:"
+            find "$SDK_ROOT" -maxdepth 4 -type d -name bin -print 2>/dev/null || true
+            exit 1
+          fi
+          SDKMANAGER_DIR="$(dirname "$SDKMANAGER")"
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDKMANAGER=$SDKMANAGER" >> "$GITHUB_ENV"
           echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
-          echo "$SDK_ROOT/cmdline-tools/16.0/bin" >> "$GITHUB_PATH"
+          echo "$SDKMANAGER_DIR" >> "$GITHUB_PATH"
+          echo "Using Android SDK: $SDK_ROOT"
+          echo "Using sdkmanager: $SDKMANAGER"
 
       - name: Install Android SDK packages
         shell: bash
         run: |
           set -euo pipefail
-          SDKMANAGER="$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager"
-          if [[ ! -x "$SDKMANAGER" ]]; then
-            echo "::error::sdkmanager not found at $SDKMANAGER"
-            exit 1
-          fi
-          echo "Using sdkmanager: $SDKMANAGER"
+          SDKMANAGER="$ANDROID_SDKMANAGER"
           yes | "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
           packages=(
             "platform-tools"
@@ -59,12 +65,12 @@ jobs:
           )
           for attempt in 1 2 3; do
             echo "Android SDK installation attempt $attempt/3"
-            if "$SDKMANAGER" --sdk_root="${ANDROID_HOME}" --install "${packages[@]}"; then
+            if "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install "${packages[@]}"; then
               break
             fi
             if [[ "$attempt" -eq 3 ]]; then
               echo "::error::Android SDK packages could not be installed after 3 attempts."
-              "$SDKMANAGER" --sdk_root="${ANDROID_HOME}" --list || true
+              "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --list || true
               exit 1
             fi
             sleep 15
