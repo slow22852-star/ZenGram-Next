@@ -3268,7 +3268,13 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 } else {
                     FileLog.e("ZenGram auth: sendCode failed, code=" + error.code + ", error=" + error.text);
                     if (error.text != null) {
-                        if (error.text.contains("SESSION_PASSWORD_NEEDED")) {
+                        if (error.text.contains("API_ID_PUBLISHED_FLOOD")) {
+                            needShowAlert("Ошибка авторизации ZenGram",
+                                    "Telegram отклонил API ID приложения (API_ID_PUBLISHED_FLOOD). Это ограничение выданного Telegram API ID, а не ошибка номера или APK. Владелец приложения должен запросить у Telegram собственные разрешённые API credentials. Повторные запросы кода это ограничение не исправят.");
+                        } else if (error.text.contains("API_ID_INVALID") || error.text.contains("API_ID_INVALID")) {
+                            needShowAlert("Ошибка авторизации ZenGram",
+                                    "Telegram отклонил API ID приложения (API_ID_INVALID). Проверьте TELEGRAM_API_ID и TELEGRAM_API_HASH в GitHub Actions Secrets и пересоберите приложение.");
+                        } else if (error.text.contains("SESSION_PASSWORD_NEEDED")) {
                             TL_account.getPassword req2 = new TL_account.getPassword();
                             ConnectionsManager.getInstance(currentAccount).sendRequest(req2, (response1, error1) -> AndroidUtilities.runOnUIThread(() -> {
                                 nextPressed = false;
