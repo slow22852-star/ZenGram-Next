@@ -3195,7 +3195,14 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                 changePhoneCode.settings = settings;
                 req = changePhoneCode;
             } else {
-                ConnectionsManager.getInstance(currentAccount).cleanup(false);
+                // Do not tear down the account's native connections immediately before
+                // sending the unauthenticated login request. Telegram's normal request
+                // path initializes and selects the required datacenter itself.
+                if (BuildVars.APP_ID <= 0 || BuildVars.APP_HASH == null || BuildVars.APP_HASH.trim().isEmpty()) {
+                    FileLog.e("ZenGram auth: Telegram API credentials are missing or invalid");
+                    needShowAlert("Ошибка авторизации", "Не настроены API ID/API Hash ZenGram. Проверьте секреты TELEGRAM_API_ID и TELEGRAM_API_HASH в GitHub Actions и пересоберите приложение.");
+                    return;
+                }
 
                 TLRPC.TL_auth_sendCode sendCode = new TLRPC.TL_auth_sendCode();
                 sendCode.api_hash = BuildVars.APP_HASH;
@@ -3226,7 +3233,16 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             int reqId = ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
                 nextPressed = false;
                 if (error == null) {
-                    FileLog.d("ZenGram auth: sendCode response=" + (response == null ? "null" : response.getClass().getSimpleName()) + (response instanceof TLRPC.auth_SentCode ? ", code_type=" + ((TLRPC.auth_SentCode) response).type.getClass().getSimpleName() : ""));
+                    if (response instanceof TLRPC.auth_SentCode) {
+                        TLRPC.auth_SentCode sentCode = (TLRPC.auth_SentCode) response;
+                        FileLog.d("ZenGram auth: sendCode response=" + response.getClass().getSimpleName()
+                                + ", code_type=" + (sentCode.type == null ? "null" : sentCode.type.getClass().getSimpleName())
+                                + ", next_type=" + (sentCode.next_type == null ? "none" : sentCode.next_type.getClass().getSimpleName())
+                                + ", phone_code_hash_present=" + (sentCode.phone_code_hash != null && !sentCode.phone_code_hash.isEmpty())
+                                + ", timeout=" + sentCode.timeout);
+                    } else {
+                        FileLog.e("ZenGram auth: unexpected sendCode response=" + (response == null ? "null" : response.getClass().getSimpleName()));
+                    }
                     if (response instanceof TLRPC.TL_auth_sentCodeSuccess) {
                         final TLRPC.auth_Authorization auth = ((TLRPC.TL_auth_sentCodeSuccess) response).authorization;
                         if (auth instanceof TLRPC.TL_auth_authorizationSignUpRequired) {
@@ -3238,8 +3254,16 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                         } else {
                             onAuthSuccess((TLRPC.TL_auth_authorization) auth);
                         }
+                    } else if (response instanceof TLRPC.auth_SentCode) {
+                        TLRPC.auth_SentCode sentCode = (TLRPC.auth_SentCode) response;
+                        if (sentCode.type == null || sentCode.phone_code_hash == null || sentCode.phone_code_hash.isEmpty()) {
+                            FileLog.e("ZenGram auth: Telegram returned incomplete sentCode data");
+                            needShowAlert("Ошибка авторизации", "Telegram вернул неполный ответ при отправке кода. Попробуйте позже.");
+                        } else {
+                            fillNextCodeParams(params, sentCode);
+                        }
                     } else {
-                        fillNextCodeParams(params, (TLRPC.auth_SentCode) response);
+                        needShowAlert("Ошибка авторизации", "Telegram вернул неожиданный ответ. Попробуйте обновить приложение.");
                     }
                 } else {
                     FileLog.e("ZenGram auth: sendCode failed, code=" + error.code + ", error=" + error.text);
