@@ -89,15 +89,25 @@ jobs:
             exit 1
           fi
 
-      - name: Build ZenGram debug APK
-        run: ./gradlew assembleAfatDebug --no-daemon --stacktrace
+      - name: Set up Gradle cache
+        uses: gradle/actions/setup-gradle@v4
 
-      - name: Upload APK
+      - name: Build only the main ZenGram APK
+        run: ./gradlew :TMessagesProj_App:assembleAfatDebug --no-daemon --stacktrace
+
+      - name: Verify the single APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="TMessagesProj_App/build/outputs/apk/afat/debug/app.apk"
+          test -s "$APK"
+          echo "APK found: $APK"
+          ls -lh "$APK"
+
+      - name: Upload only the main ZenGram APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZenGram-debug-apk
-          path: |
-            TMessagesProj_App/build/outputs/apk/**/*.apk
-            TMessagesProj_AppHockeyApp/build/outputs/apk/**/*.apk
+          name: ZenGram-APK
+          path: TMessagesProj_App/build/outputs/apk/afat/debug/app.apk
           if-no-files-found: error
           retention-days: 7
