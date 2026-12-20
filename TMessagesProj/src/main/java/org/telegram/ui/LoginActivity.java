@@ -3222,9 +3222,11 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
             phoneInputData.phoneNumber = "+" + codeField.getText() + " " + phoneField.getText();
             phoneInputData.country = currentCountry;
             phoneInputData.patterns = phoneFormatMap.get(codeField.getText().toString());
+            FileLog.d("ZenGram auth: sending code request, api_id=" + BuildVars.APP_ID + ", request=" + req.getClass().getSimpleName());
             int reqId = ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
                 nextPressed = false;
                 if (error == null) {
+                    FileLog.d("ZenGram auth: sendCode response=" + (response == null ? "null" : response.getClass().getSimpleName()) + (response instanceof TLRPC.auth_SentCode ? ", code_type=" + ((TLRPC.auth_SentCode) response).type.getClass().getSimpleName() : ""));
                     if (response instanceof TLRPC.TL_auth_sentCodeSuccess) {
                         final TLRPC.auth_Authorization auth = ((TLRPC.TL_auth_sentCodeSuccess) response).authorization;
                         if (auth instanceof TLRPC.TL_auth_authorizationSignUpRequired) {
