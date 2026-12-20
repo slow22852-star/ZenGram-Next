@@ -9522,6 +9522,12 @@ public class MessagesController extends BaseController implements NotificationCe
         if (action < 0 || action >= sendingTypings.length || dialogId == 0) {
             return false;
         }
+        SharedPreferences zenGramPreferences = ApplicationLoader.applicationContext
+                .getSharedPreferences("zengram_settings", Context.MODE_PRIVATE);
+        if (zenGramPreferences.getBoolean("ghost_enabled", false)
+                && zenGramPreferences.getBoolean("ghost_typing", false)) {
+            return false;
+        }
         final long selfId = UserConfig.getInstance(UserConfig.selectedAccount).getClientUserId();
         if (dialogId == selfId) {
             return false;
