@@ -5,6 +5,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.provider.OpenableColumns;
 import android.view.Gravity;
@@ -16,6 +18,8 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.ActionBar;
@@ -25,6 +29,8 @@ import org.telegram.ui.Components.LayoutHelper;
 
 import java.io.InputStream;
 import java.security.MessageDigest;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.Locale;
 
 public class ZenGramSettingsActivity extends BaseFragment {
@@ -52,44 +58,261 @@ public class ZenGramSettingsActivity extends BaseFragment {
 
         ScrollView scroll = new ScrollView(context);
         scroll.setFillViewport(true);
-        scroll.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray));
+        scroll.setClipToPadding(false);
+        scroll.setBackgroundColor(0xFF0D1520);
         root = new LinearLayout(context);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(AndroidUtilities.dp(16), AndroidUtilities.dp(14), AndroidUtilities.dp(16), AndroidUtilities.dp(28));
+        root.setPadding(AndroidUtilities.dp(16), AndroidUtilities.dp(16), AndroidUtilities.dp(16), AndroidUtilities.dp(32));
         scroll.addView(root, new ScrollView.LayoutParams(-1, -2));
 
-        addHeader(context, "БЕЗОПАСНОСТЬ");
-        addSwitch(context, "Режим безопасности", "Главный переключатель защиты ZenGram.", "security_enabled", true);
-        addSwitch(context, "Проверять перед открытием", "Напоминать о проверке неизвестных вложений.", "warn_files", true);
-        addButton(context, "Выбрать файл для проверки", v -> chooseFile());
+        addHero(context);
+        addSectionTitle(context, "ЗАЩИТА УСТРОЙСТВА");
+        LinearLayout security = addCard(context);
+        addSwitch(security, "Режим безопасности", "Основной переключатель защитных функций.", "security_enabled", true);
+        addSwitch(security, "Проверять вложения", "Показывать напоминание перед открытием неизвестных файлов.", "warn_files", true);
+        addAction(security, "Проверить файл", "Проверка имени, типа и SHA-256", v -> chooseFile());
         scanResult = new TextView(context);
-        scanResult.setText("Проверка анализирует имя, тип и контрольную сумму файла. Это дополнительная проверка, не полноценный антивирус.");
-        scanResult.setTextSize(13);
-        scanResult.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));
-        scanResult.setPadding(AndroidUtilities.dp(12), AndroidUtilities.dp(12), AndroidUtilities.dp(12), AndroidUtilities.dp(12));
-        scanResult.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
-        root.addView(scanResult, LayoutHelper.createLinear(-1, -2, 0, 0, 0, 8));
+        scanResult.setText("Выбери файл, чтобы выполнить локальную предварительную проверку. Это не полноценный антивирус.");
+        scanResult.setTextSize(12);
+        scanResult.setTextColor(0xFF9EADBD);
+        scanResult.setPadding(AndroidUtilities.dp(14), AndroidUtilities.dp(12), AndroidUtilities.dp(14), AndroidUtilities.dp(14));
+        security.addView(scanResult, LayoutHelper.createLinear(-1, -2));
 
-        addHeader(context, "РЕЖИМ ПРИЗРАКА");
-        addSwitch(context, "Режим призрака", "Включает выбранные ниже параметры приватности.", "ghost_enabled", false);
-        addSwitch(context, "Предпочтение: скрыть прочтение", "Сохраняет локальную настройку. Само по себе не отключает серверные отметки прочтения.", "ghost_read", false);
-        addSwitch(context, "Предпочтение: скрыть статус онлайн", "Для реального скрытия используй системные настройки конфиденциальности Telegram.", "ghost_online", false);
-        addSwitch(context, "Предпочтение: скрыть набор текста", "Локальный переключатель; фактическое поведение зависит от протокола и пока не изменяется им.", "ghost_typing", false);
-        addSwitch(context, "Визуальные функции Premium", "Локальное оформление без выдачи серверного Premium.", "premium_visual", true);
-        addSwitch(context, "Архив удалённых сообщений", "Пока сохраняет только предпочтение. Перехват и архивирование удалённых сообщений ещё не реализованы.", "ghost_deleted", false);
-        addButton(context, "Открыть системные настройки конфиденциальности", v -> presentFragment(new PrivacySettingsActivity()));
+        addSectionTitle(context, "РЕЖИМ ПРИЗРАКА");
+        LinearLayout ghost = addCard(context);
+        addSwitch(ghost, "Режим призрака", "Включает локальные функции ZenGram, отмеченные ниже.", "ghost_enabled", false);
+        addDivider(ghost, context);
+        addSwitch(ghost, "Архив удалённых сообщений", "Сохраняет входящий текст локально до удаления из истории чата.", "ghost_deleted", false);
+        addAction(ghost, "Открыть архив", "Последние сохранённые сообщения на этом устройстве", v -> showDeletedArchive());
+        addDivider(ghost, context);
+        addSwitch(ghost, "Не отправлять индикатор набора", "Локальный переключатель сохранён; сетевое подавление ещё требует проверки.", "ghost_typing", false);
+        addAction(ghost, "Настройки видимости и статуса", "Открыть штатные настройки приватности Telegram", v -> presentFragment(new PrivacySettingsActivity()));
+        addInfo(context, "Важно: скрытие прочтения и статуса онлайн зависит от серверных настроек Telegram. Эти параметры нельзя честно гарантировать одним локальным переключателем.");
 
-        addHeader(context, "СТИЛЬ ОБЩЕНИЯ");
-        addInfo(context, "Выбор сохраняется на устройстве. Он станет основой для оформления текстовых подсказок ZenGram; автоматическое изменение отправляемых сообщений пока не включено.");
-        addChoice(context, "Деловой", "Формальная и аккуратная манера.", "business");
-        addChoice(context, "Обычный", "Стандартный стиль по умолчанию.", "normal");
-        addChoice(context, "Фембой", "Лёгкая игривая манера общения.", "femboy");
+        addSectionTitle(context, "ВНЕШНИЙ ВИД");
+        LinearLayout appearance = addCard(context);
+        addSwitch(appearance, "Визуальные функции Premium", "Только оформление интерфейса; серверный Premium не активируется.", "premium_visual", true);
 
-        addHeader(context, "ПРОКСИ");
-        addInfo(context, "Прокси настраивается в Telegram: Настройки → Данные и память → Настройки прокси. Подключение через прокси меняет сетевой маршрут, но не гарантирует сокрытие всех данных о местоположении.");
+        addSectionTitle(context, "СТИЛЬ ОБЩЕНИЯ");
+        LinearLayout style = addCard(context);
+        addInfoToCard(style, context, "Выбор сохраняется локально. Он не переписывает автоматически отправляемые сообщения.");
+        addChoice(style, context, "Деловой", "Формальная и аккуратная манера.", "business");
+        addDivider(style, context);
+        addChoice(style, context, "Обычный", "Стандартный стиль по умолчанию.", "normal");
+        addDivider(style, context);
+        addChoice(style, context, "Фембой", "Лёгкая игривая манера общения.", "femboy");
+
+        addSectionTitle(context, "СЕТЬ");
+        LinearLayout network = addCard(context);
+        addAction(network, "Настройки прокси", "Управление подключением и сетевым маршрутом", v -> presentFragment(new ProxySettingsActivity()));
+        addInfo(context, "Прокси меняет сетевой маршрут, но не гарантирует анонимность или сокрытие всех данных о местоположении.");
 
         fragmentView = scroll;
         return fragmentView;
+    }
+
+    private void addHero(Context context) {
+        LinearLayout hero = new LinearLayout(context);
+        hero.setOrientation(LinearLayout.VERTICAL);
+        hero.setPadding(AndroidUtilities.dp(18), AndroidUtilities.dp(18), AndroidUtilities.dp(18), AndroidUtilities.dp(18));
+        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{0xFF293F59, 0xFF17283B, 0xFF17212E});
+        bg.setCornerRadius(AndroidUtilities.dp(20));
+        hero.setBackground(bg);
+        TextView title = new TextView(context);
+        title.setText("ZenGram");
+        title.setTextSize(25);
+        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        title.setTextColor(0xFFF4F7FB);
+        hero.addView(title);
+        TextView subtitle = new TextView(context);
+        subtitle.setText("Центр управления приватностью и оформлением");
+        subtitle.setTextSize(13);
+        subtitle.setTextColor(0xFFB7C7D8);
+        LinearLayout.LayoutParams lp = LayoutHelper.createLinear(-1, -2);
+        lp.topMargin = AndroidUtilities.dp(5);
+        hero.addView(subtitle, lp);
+        root.addView(hero, LayoutHelper.createLinear(-1, -2, 0, 0, 0, 8));
+    }
+
+    private LinearLayout addCard(Context context) {
+        LinearLayout card = new LinearLayout(context);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setClipToOutline(true);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(0xFF182534);
+        bg.setCornerRadius(AndroidUtilities.dp(16));
+        card.setBackground(bg);
+        root.addView(card, LayoutHelper.createLinear(-1, -2, 0, 0, 0, 8));
+        return card;
+    }
+
+    private void addSectionTitle(Context context, String text) {
+        TextView label = new TextView(context);
+        label.setText(text);
+        label.setTextSize(11);
+        label.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        label.setLetterSpacing(0.08f);
+        label.setTextColor(0xFF7FADE0);
+        label.setPadding(AndroidUtilities.dp(4), AndroidUtilities.dp(18), AndroidUtilities.dp(4), AndroidUtilities.dp(9));
+        root.addView(label, LayoutHelper.createLinear(-1, -2));
+    }
+
+    private void addSwitch(LinearLayout parent, String title, String subtitle, String key, boolean defaultValue) {
+        Context context = getParentActivity();
+        LinearLayout row = new LinearLayout(context);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(AndroidUtilities.dp(15), AndroidUtilities.dp(13), AndroidUtilities.dp(14), AndroidUtilities.dp(13));
+        LinearLayout labels = new LinearLayout(context);
+        labels.setOrientation(LinearLayout.VERTICAL);
+        TextView name = new TextView(context);
+        name.setText(title);
+        name.setTextSize(15);
+        name.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        name.setTextColor(0xFFF0F4F8);
+        TextView description = new TextView(context);
+        description.setText(subtitle);
+        description.setTextSize(11);
+        description.setLineSpacing(AndroidUtilities.dp(1), 1.0f);
+        description.setTextColor(0xFF9AAABD);
+        labels.addView(name);
+        LinearLayout.LayoutParams descLp = LayoutHelper.createLinear(-1, -2);
+        descLp.topMargin = AndroidUtilities.dp(3);
+        labels.addView(description, descLp);
+        row.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
+        Switch toggle = new Switch(context);
+        toggle.setChecked(preferences.getBoolean(key, defaultValue));
+        toggle.setOnCheckedChangeListener((button, checked) -> preferences.edit().putBoolean(key, checked).apply());
+        row.addView(toggle, LayoutHelper.createLinear(-2, -2, Gravity.CENTER_VERTICAL, 8, 0, 0, 0));
+        row.setOnClickListener(v -> toggle.setChecked(!toggle.isChecked()));
+        parent.addView(row, LayoutHelper.createLinear(-1, -2));
+    }
+
+    private void addChoice(LinearLayout parent, Context context, String title, String subtitle, String value) {
+        LinearLayout row = new LinearLayout(context);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(AndroidUtilities.dp(15), AndroidUtilities.dp(12), AndroidUtilities.dp(15), AndroidUtilities.dp(12));
+        LinearLayout labels = new LinearLayout(context);
+        labels.setOrientation(LinearLayout.VERTICAL);
+        TextView name = new TextView(context);
+        name.setText(title);
+        name.setTextSize(15);
+        name.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        name.setTextColor(0xFFF0F4F8);
+        TextView desc = new TextView(context);
+        desc.setText(subtitle);
+        desc.setTextSize(11);
+        desc.setTextColor(0xFF9AAABD);
+        labels.addView(name);
+        labels.addView(desc);
+        row.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView selected = new TextView(context);
+        selected.setText(preferences.getString("chat_style", "normal").equals(value) ? "✓" : "");
+        selected.setTextSize(20);
+        selected.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        selected.setTextColor(0xFF62B6FF);
+        row.addView(selected);
+        row.setOnClickListener(v -> {
+            preferences.edit().putString("chat_style", value).apply();
+            Toast.makeText(context, "Стиль: " + title, Toast.LENGTH_SHORT).show();
+            for (int i = 0; i < parent.getChildCount(); i++) {
+                View child = parent.getChildAt(i);
+                if (child.getTag() instanceof String) {
+                    LinearLayout line = (LinearLayout) child;
+                    TextView mark = (TextView) line.getChildAt(1);
+                    mark.setText(((String) child.getTag()).equals(value) ? "✓" : "");
+                }
+            }
+        });
+        row.setTag(value);
+        parent.addView(row, LayoutHelper.createLinear(-1, -2));
+    }
+
+    private void addAction(LinearLayout parent, String title, String subtitle, View.OnClickListener listener) {
+        LinearLayout row = new LinearLayout(getParentActivity());
+        row.setOrientation(LinearLayout.VERTICAL);
+        row.setPadding(AndroidUtilities.dp(15), AndroidUtilities.dp(13), AndroidUtilities.dp(15), AndroidUtilities.dp(13));
+        TextView name = new TextView(getParentActivity());
+        name.setText(title + "  ›");
+        name.setTextSize(15);
+        name.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        name.setTextColor(0xFF70B8FF);
+        TextView desc = new TextView(getParentActivity());
+        desc.setText(subtitle);
+        desc.setTextSize(11);
+        desc.setTextColor(0xFF9AAABD);
+        row.addView(name);
+        row.addView(desc);
+        row.setBackgroundResource(android.R.drawable.list_selector_background);
+        row.setOnClickListener(listener);
+        parent.addView(row, LayoutHelper.createLinear(-1, -2));
+    }
+
+    private void addInfo(Context context, String text) {
+        TextView info = new TextView(context);
+        info.setText(text);
+        info.setTextSize(11);
+        info.setTextColor(0xFF9AAABD);
+        info.setPadding(AndroidUtilities.dp(4), AndroidUtilities.dp(2), AndroidUtilities.dp(4), AndroidUtilities.dp(12));
+        root.addView(info, LayoutHelper.createLinear(-1, -2));
+    }
+
+    private void addInfoToCard(LinearLayout parent, Context context, String text) {
+        TextView info = new TextView(context);
+        info.setText(text);
+        info.setTextSize(11);
+        info.setTextColor(0xFF9AAABD);
+        info.setPadding(AndroidUtilities.dp(15), AndroidUtilities.dp(13), AndroidUtilities.dp(15), AndroidUtilities.dp(8));
+        parent.addView(info, LayoutHelper.createLinear(-1, -2));
+    }
+
+    private void addDivider(LinearLayout parent, Context context) {
+        View divider = new View(context);
+        divider.setBackgroundColor(0xFF293849);
+        parent.addView(divider, LayoutHelper.createLinear(-1, 1));
+    }
+
+    private void showDeletedArchive() {
+        if (!preferences.getBoolean("ghost_deleted", false)) {
+            new android.app.AlertDialog.Builder(getParentActivity())
+                    .setTitle("Архив выключен")
+                    .setMessage("Включи «Архив удалённых сообщений». С этого момента ZenGram будет сохранять входящий текст, который успел получить до удаления.")
+                    .setPositiveButton("Понятно", null)
+                    .show();
+            return;
+        }
+        try {
+            JSONArray archive = new JSONArray(preferences.getString("deleted_messages_archive", "[]"));
+            if (archive.length() == 0) {
+                new android.app.AlertDialog.Builder(getParentActivity())
+                        .setTitle("Архив пуст")
+                        .setMessage("Новые входящие текстовые сообщения будут появляться здесь, если отправитель удалит их после доставки в ZenGram.")
+                        .setPositiveButton("ОК", null)
+                        .show();
+                return;
+            }
+            StringBuilder text = new StringBuilder();
+            SimpleDateFormat format = new SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault());
+            for (int i = archive.length() - 1; i >= 0; i--) {
+                JSONObject item = archive.getJSONObject(i);
+                long deletedAt = item.optLong("deleted_at", 0);
+                text.append("Удалено · ").append(deletedAt > 0 ? format.format(new Date(deletedAt)) : "дата неизвестна")
+                        .append("\n").append(item.optString("text", ""))
+                        .append("\nДиалог: ").append(item.optLong("dialog_id", 0))
+                        .append("\n\n");
+            }
+            new android.app.AlertDialog.Builder(getParentActivity())
+                    .setTitle("Архив удалённых сообщений")
+                    .setMessage(text.toString().trim())
+                    .setNeutralButton("Очистить", (dialog, which) -> {
+                        preferences.edit().putString("deleted_messages_archive", "[]").apply();
+                        Toast.makeText(getParentActivity(), "Архив очищен", Toast.LENGTH_SHORT).show();
+                    })
+                    .setPositiveButton("Закрыть", null)
+                    .show();
+        } catch (Exception e) {
+            Toast.makeText(getParentActivity(), "Не удалось открыть архив", Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void chooseFile() {
@@ -164,105 +387,5 @@ public class ZenGramSettingsActivity extends BaseFragment {
             if (cursor != null) cursor.close();
         }
         return result;
-    }
-
-    private void addHeader(Context context, String title) {
-        TextView view = new TextView(context);
-        view.setText(title);
-        view.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueHeader));
-        view.setTextSize(13);
-        view.setGravity(Gravity.CENTER_VERTICAL);
-        view.setPadding(AndroidUtilities.dp(4), AndroidUtilities.dp(20), AndroidUtilities.dp(4), AndroidUtilities.dp(8));
-        root.addView(view, LayoutHelper.createLinear(-1, 38));
-    }
-
-    private void addInfo(Context context, String text) {
-        TextView view = new TextView(context);
-        view.setText(text);
-        view.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));
-        view.setTextSize(13);
-        view.setPadding(AndroidUtilities.dp(12), AndroidUtilities.dp(10), AndroidUtilities.dp(12), AndroidUtilities.dp(12));
-        view.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
-        root.addView(view, LayoutHelper.createLinear(-1, -2, 0, 0, 0, 8));
-    }
-
-    private void addButton(Context context, String title, View.OnClickListener listener) {
-        Button button = new Button(context);
-        button.setText(title);
-        button.setOnClickListener(listener);
-        root.addView(button, LayoutHelper.createLinear(-1, -2, 0, 0, 0, 8));
-    }
-
-    private void addSwitch(Context context, String title, String subtitle, String key, boolean defaultValue) {
-        LinearLayout row = new LinearLayout(getParentActivity());
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(AndroidUtilities.dp(12), AndroidUtilities.dp(9), AndroidUtilities.dp(12), AndroidUtilities.dp(9));
-        row.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
-        LinearLayout labels = new LinearLayout(getParentActivity());
-        labels.setOrientation(LinearLayout.VERTICAL);
-        TextView name = new TextView(getParentActivity());
-        name.setText(title);
-        name.setTextSize(16);
-        name.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
-        TextView description = new TextView(getParentActivity());
-        description.setText(subtitle);
-        description.setTextSize(12);
-        description.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));
-        labels.addView(name);
-        labels.addView(description);
-        row.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
-        Switch toggle = new Switch(getParentActivity());
-        toggle.setChecked(preferences.getBoolean(key, defaultValue));
-        toggle.setOnCheckedChangeListener((button, checked) -> preferences.edit().putBoolean(key, checked).apply());
-        row.addView(toggle, LayoutHelper.createLinear(-2, -2, Gravity.CENTER_VERTICAL, 8, 0, 0, 0));
-        row.setOnClickListener(v -> toggle.setChecked(!toggle.isChecked()));
-        root.addView(row, LayoutHelper.createLinear(-1, -2));
-        View divider = new View(getParentActivity());
-        divider.setBackgroundColor(Theme.getColor(Theme.key_divider));
-        root.addView(divider, LayoutHelper.createLinear(-1, 1));
-    }
-
-    private void addChoice(Context context, String title, String subtitle, String value) {
-        LinearLayout row = new LinearLayout(context);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(AndroidUtilities.dp(12), AndroidUtilities.dp(10), AndroidUtilities.dp(12), AndroidUtilities.dp(10));
-        row.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
-        LinearLayout labels = new LinearLayout(context);
-        labels.setOrientation(LinearLayout.VERTICAL);
-        TextView name = new TextView(context);
-        name.setText(title);
-        name.setTextSize(16);
-        name.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
-        TextView desc = new TextView(context);
-        desc.setText(subtitle);
-        desc.setTextSize(12);
-        desc.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText));
-        labels.addView(name);
-        labels.addView(desc);
-        row.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
-        TextView selected = new TextView(context);
-        selected.setText(preferences.getString("chat_style", "normal").equals(value) ? "✓" : "");
-        selected.setTextSize(20);
-        selected.setTextColor(Theme.getColor(Theme.key_featuredStickers_addButton));
-        row.addView(selected);
-        row.setOnClickListener(v -> {
-            preferences.edit().putString("chat_style", value).apply();
-            Toast.makeText(context, "Стиль: " + title, Toast.LENGTH_SHORT).show();
-            if (root != null) {
-                for (int i = 0; i < root.getChildCount(); i++) {
-                    View child = root.getChildAt(i);
-                    if (child instanceof LinearLayout && child.getTag() instanceof String) {
-                        ((TextView) ((LinearLayout) child).getChildAt(1)).setText("");
-                    }
-                }
-            }
-            selected.setText("✓");
-        });
-        row.setTag(value);
-        root.addView(row, LayoutHelper.createLinear(-1, -2));
-        View divider = new View(context);
-        divider.setBackgroundColor(Theme.getColor(Theme.key_divider));
-        root.addView(divider, LayoutHelper.createLinear(-1, 1));
     }
 }
