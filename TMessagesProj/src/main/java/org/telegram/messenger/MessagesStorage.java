@@ -15546,7 +15546,10 @@ public class MessagesStorage extends BaseController {
                 ArrayList<String> namesToDelete = new ArrayList<>();
                 ArrayList<Pair<Long, Integer>> idsToDelete = new ArrayList<>();
                 ArrayList<TopicsController.TopicUpdate> topicUpdatesInUi = null;
-                ArrayList<TLRPC.Message> deletedMessages = currentUser == dialogId || dialogId == 0 ? new ArrayList<>() : null;
+                boolean zenGramArchiveEnabled = ApplicationLoader.applicationContext
+                        .getSharedPreferences("zengram_settings", Context.MODE_PRIVATE)
+                        .getBoolean("ghost_deleted", false);
+                ArrayList<TLRPC.Message> deletedMessages = currentUser == dialogId || dialogId == 0 || zenGramArchiveEnabled ? new ArrayList<>() : null;
 
                 if (dialogId != 0) {
                     cursor = database.queryFinalized(String.format(Locale.US, "SELECT uid, data, read_state, out, mention, mid FROM messages_v2 WHERE mid IN(%s) AND uid = %d", ids, dialogId));
@@ -15614,6 +15617,10 @@ public class MessagesStorage extends BaseController {
                 }
                 cursor.dispose();
                 cursor = null;
+
+                if (zenGramArchiveEnabled && deletedMessages != null && !deletedMessages.isEmpty()) {
+                    saveZenGramDeletedMessages(deletedMessages);
+                }
 
                 ArrayList<TopicKey> topicsToDelete = null;
 
@@ -16262,6 +16269,35 @@ public class MessagesStorage extends BaseController {
 
     public void updateDialogsWithDeletedMessages(long dialogId, long channelId, ArrayList<Integer> messages, ArrayList<Long> additionalDialogsToUpdate) {
         executeInStorageQueue(() -> updateDialogsWithDeletedMessagesInternal(dialogId, channelId, messages, additionalDialogsToUpdate));
+    }
+
+    private void saveZenGramDeletedMessages(ArrayList<TLRPC.Message> messages) {
+        try {
+            SharedPreferences prefs = ApplicationLoader.applicationContext
+                    .getSharedPreferences("zengram_settings", Context.MODE_PRIVATE);
+            org.json.JSONArray archive = new org.json.JSONArray(prefs.getString("deleted_messages_archive", "[]"));
+            long now = System.currentTimeMillis();
+            for (TLRPC.Message message : messages) {
+                if (message == null || message.out || TextUtils.isEmpty(message.message)) {
+                    continue;
+                }
+                org.json.JSONObject item = new org.json.JSONObject();
+                item.put("text", message.message);
+                item.put("dialog_id", MessageObject.getDialogId(message));
+                item.put("sender_id", message.from_id == null ? 0 : DialogObject.getPeerDialogId(message.from_id));
+                item.put("message_id", message.id);
+                item.put("deleted_at", now);
+                archive.put(item);
+            }
+            org.json.JSONArray trimmed = new org.json.JSONArray();
+            int start = Math.max(0, archive.length() - 100);
+            for (int i = start; i < archive.length(); i++) {
+                trimmed.put(archive.get(i));
+            }
+            prefs.edit().putString("deleted_messages_archive", trimmed.toString()).apply();
+        } catch (Exception e) {
+            FileLog.e("ZenGram: failed to save deleted-message archive", e);
+        }
     }
 
     public ArrayList<Long> markMessagesAsDeleted(long dialogId, ArrayList<Integer> messages, boolean useQueue, boolean deleteFiles, int mode, int topicId) {
