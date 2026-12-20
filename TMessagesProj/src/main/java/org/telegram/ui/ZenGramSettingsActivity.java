@@ -85,9 +85,11 @@ public class ZenGramSettingsActivity extends BaseFragment {
         addSwitch(ghost, "Архив удалённых сообщений", "Сохраняет входящий текст локально до удаления из истории чата.", "ghost_deleted", false);
         addAction(ghost, "Открыть архив", "Последние сохранённые сообщения на этом устройстве", v -> showDeletedArchive());
         addDivider(ghost, context);
-        addSwitch(ghost, "Не отправлять индикатор набора", "Локальный переключатель сохранён; сетевое подавление ещё требует проверки.", "ghost_typing", false);
-        addAction(ghost, "Настройки видимости и статуса", "Открыть штатные настройки приватности Telegram", v -> presentFragment(new PrivacySettingsActivity()));
-        addInfo(context, "Важно: скрытие прочтения и статуса онлайн зависит от серверных настроек Telegram. Эти параметры нельзя честно гарантировать одним локальным переключателем.");
+        addSwitch(ghost, "Не отправлять отметку прочтения", "ZenGram не отправляет обычное подтверждение прочтения, пока режим призрака включён.", "ghost_read", false);
+        addDivider(ghost, context);
+        addSwitch(ghost, "Не отправлять индикатор набора", "Отключает отправку статуса «печатает…» и действий записи.", "ghost_typing", false);
+        addAction(ghost, "Скрыть статус онлайн", "Открыть серверное правило видимости Telegram", v -> presentFragment(new PrivacyControlActivity(org.telegram.messenger.ContactsController.PRIVACY_RULES_TYPE_LASTSEEN)));
+        addInfo(context, "Статус онлайн настраивается серверным правилом конфиденциальности. Открой его и выбери «Никто»; локальный переключатель не может подменить это правило.");
 
         addSectionTitle(context, "ВНЕШНИЙ ВИД");
         LinearLayout appearance = addCard(context);
