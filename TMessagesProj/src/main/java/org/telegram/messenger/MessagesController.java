@@ -12731,6 +12731,14 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     private void completeReadTask(ReadTask task) {
+        if (!DialogObject.isEncryptedDialog(task.dialogId)) {
+            SharedPreferences zenGramPreferences = ApplicationLoader.applicationContext
+                    .getSharedPreferences("zengram_settings", Context.MODE_PRIVATE);
+            if (zenGramPreferences.getBoolean("ghost_enabled", false)
+                    && zenGramPreferences.getBoolean("ghost_read", false)) {
+                return;
+            }
+        }
         if (task.replyId != 0 && task.monoForumPeerId == 0) {
             TLRPC.TL_messages_readDiscussion req = new TLRPC.TL_messages_readDiscussion();
             req.msg_id = (int) task.replyId;
