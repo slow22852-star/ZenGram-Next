@@ -209,7 +209,7 @@
     <string name="NotificationGroupKickMember">%1$s heeft %3$s verwijderd uit de groep %2$s</string>
     <string name="NotificationGroupKickYou">%1$s heeft je verwijderd uit de groep %2$s</string>
     <string name="NotificationGroupLeftMember">%1$s heeft de groep %2$s verlaten</string>
-    <string name="NotificationContactJoined">%1$s zit nu op Telegram!</string>
+    <string name="NotificationContactJoined">%1$s zit nu op ZenGram!</string>
     <string name="NotificationUnrecognizedDevice">%1$s,\nEr is op %2$s vanaf een nieuw apparaat op je account ingelogd.\n\nApparaat: %3$s\nLocatie: %4$s\n\nAls dit niet door jou is gedaan, kun je gaan naar Instellingen &gt; Apparaten en deze sessie beëindigen.\n\nAls je gelooft dat iemand zonder jouw toestemming op je account is ingelogd, kun je tweestapsverificatie inschakelen via Instellingen &gt; Privacy en veiligheid.\n\nMet vriendelijke groet,\nHet Telegram-team</string>
     <string name="NotificationContactNewPhoto">%1$s heeft zijn/haar profielfoto gewijzigd</string>
     <string name="NotificationInvitedToGroupByLink">%1$s is nu lid van de groep %2$s via uitnodigingslink</string>
@@ -336,7 +336,7 @@
     <string name="NotificationsAndSounds">Meldingen en geluiden</string>
     <string name="CustomNotifications">Aangepaste meldingen</string>
     <string name="ProfilePopupNotification">Pop-up meldingen</string>
-    <string name="ProfilePopupNotificationInfo">Nieuwe berichten van deze persoon worden weergegeven als je Telegram niet gebruikt.</string>
+    <string name="ProfilePopupNotificationInfo">Nieuwe berichten van deze persoon worden weergegeven als je ZenGram niet gebruikt.</string>
     <string name="NotificationsLed">Licht</string>
     <string name="NotificationsLedColor">Kleur</string>
     <string name="ColorBlue">Blauw</string>
@@ -418,7 +418,7 @@
     <string name="MessagesSettings">Berichten</string>
     <string name="SendByEnter">Verzenden met enter</string>
     <string name="Events">Gebeurtenissen</string>
-    <string name="ContactJoined">Nieuw contact op Telegram</string>
+    <string name="ContactJoined">Nieuw contact op ZenGram</string>
     <string name="PinnedMessages">Vastgezette berichten</string>
     <string name="TranslateMessages">Berichten vertalen</string>
     <string name="ShowTranslateButton">Vertaalknop tonen</string>
@@ -873,7 +873,7 @@
     <string name="StopLoadingTitle">Stoppen met laden?</string>
     <string name="StopLoading">Stoppen met laden?</string>
     <string name="UpdateTelegram">ZenGram bijwerken</string>
-    <string name="UpdateAppAlert">Je gebruikt een verouderde versie van Telegram, deze kan dit verzoek niet verwerken. Werk Telegram bij.</string>
+    <string name="UpdateAppAlert">Je gebruikt een verouderde versie van ZenGram, deze kan dit verzoek niet verwerken. Werk ZenGram bij.</string>
     <string name="InvalidPhoneNumber">Ongeldig telefoonnummer, controleer het nummer en probeer opnieuw.</string>
     <string name="PleaseLoginPassport">Log in op Telegram om Telegram Passport te gebruiken.</string>
     <string name="BannedPhoneNumber">Dit nummer is geblokkeerd.</string>
@@ -897,7 +897,7 @@
     <string name="NoPlayerInstalled">Je hebt geen mediaspeler. Installeer een mediaspeler om door te gaan.</string>
     <string name="NoMailInstalled">Je kunt een e-mail met een beschrijving van het probleem sturen naar reports@stel.com</string>
     <string name="NoHandleAppInstalled">Je hebt geen apps die bestandstype \'%1$s\' kunnen verwerken, gelieve een compatibele app te installeren</string>
-    <string name="InviteUser">Deze gebruiker heeft nog geen Telegram. Wil je een uitnodiging sturen?</string>
+    <string name="InviteUser">Deze gebruiker heeft nog geen ZenGram. Wil je een uitnodiging sturen?</string>
     <string name="AreYouSure">Weet je het zeker?</string>
     <string name="AddToTheGroupAlertTitle">Bot toevoegen</string>
     <string name="AddToTheGroupAlertText">**%1$s** toevoegen aan de groep **%2$s**?</string>
@@ -913,7 +913,7 @@
     <string name="SendMessagesToText">Bericht naar **%1$s** sturen?</string>
     <string name="SendGameToText">Spel met **%1$s** delen?</string>
     <string name="SendContactToText">Contact naar **%1$s** sturen?</string>
-    <string name="AreYouSureLogout">Weet je zeker dat je wilt uitloggen?\n\nDoor deze handeling worden al je geheime chats verwijderd.\n\nVergeet niet dat je Telegram naadloos op al je apparaten tegelijk kunt gebruiken en dat je meerdere accounts aan dezelfde app kunt toevoegen.</string>
+    <string name="AreYouSureLogout">Weet je zeker dat je wilt uitloggen?\n\nDoor deze handeling worden al je geheime chats verwijderd.\n\nVergeet niet dat je ZenGram naadloos op al je apparaten tegelijk kunt gebruiken en dat je meerdere accounts aan dezelfde app kunt toevoegen.</string>
     <string name="DeleteFewChatsTitle">Verwijder %1$s</string>
     <string name="ClearFewChatsTitle">Wis %1$s</string>
     <string name="ClearCacheFewChatsTitle">Cache wissen voor %1$s</string>
