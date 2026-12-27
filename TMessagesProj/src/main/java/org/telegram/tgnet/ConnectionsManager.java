@@ -422,21 +422,51 @@ public class ConnectionsManager extends BaseController {
     }
 
     private void sendRequestInternal(TLObject object, RequestDelegate onComplete, RequestDelegateTimestamp onCompleteTimestamp, QuickAckDelegate onQuickAck, WriteToSocketDelegate onWriteToSocket, int flags, int datacenterId, int connectionType, boolean immediate, int requestToken) {
-        // ZenGram Ghost Mode request interceptor. Keep this at the transport boundary so
-        // all callers (including background tasks) obey the same privacy switches.
+        // ZenGram Ghost Mode transport hook. This is the final common point for
+        // requests sent by UI and background controllers.
         try {
             android.content.Context appContext = ApplicationLoader.applicationContext;
             if (appContext != null) {
                 android.content.SharedPreferences ghostPrefs = appContext.getSharedPreferences("zengram_settings", android.content.Context.MODE_PRIVATE);
-                if (ghostPrefs.getBoolean("ghost_read", false)
+                boolean blockRead = ghostPrefs.getBoolean("ghost_read", false);
+                boolean blockTyping = ghostPrefs.getBoolean("ghost_typing", false);
+                boolean blockUpload = ghostPrefs.getBoolean("ghost_upload", false);
+
+                if (object instanceof TLRPC.TL_account_updateStatus
+                        && ghostPrefs.getBoolean("ghost_online", false)) {
+                    ((TLRPC.TL_account_updateStatus) object).offline = true;
+                }
+
+                if (object instanceof TLRPC.TL_messages_setTyping
+                        || object instanceof TLRPC.TL_messages_setEncryptedTyping) {
+                    boolean isUploadAction = false;
+                    if (object instanceof TLRPC.TL_messages_setTyping) {
+                        TLRPC.TL_messages_setTyping typingRequest = (TLRPC.TL_messages_setTyping) object;
+                        TLRPC.SendMessageAction action = typingRequest.action;
+                        isUploadAction = action instanceof TLRPC.TL_sendMessageUploadDocumentAction
+                                || action instanceof TLRPC.TL_sendMessageUploadDocumentAction_old
+                                || action instanceof TLRPC.TL_sendMessageUploadPhotoAction
+                                || action instanceof TLRPC.TL_sendMessageUploadPhotoAction_old
+                                || action instanceof TLRPC.TL_sendMessageUploadVideoAction
+                                || action instanceof TLRPC.TL_sendMessageUploadVideoAction_old
+                                || action instanceof TLRPC.TL_sendMessageUploadAudioAction
+                                || action instanceof TLRPC.TL_sendMessageUploadAudioAction_old
+                                || action instanceof TLRPC.TL_sendMessageUploadRoundAction
+                                || action instanceof TLRPC.TL_sendMessageUploadRoundAction_layer66;
+                    }
+                    if ((isUploadAction && blockUpload) || (!isUploadAction && blockTyping)) {
+                        return;
+                    }
+                }
+
+                if (blockRead
                         && (object instanceof TLRPC.TL_messages_readHistory
                         || object instanceof TLRPC.TL_messages_readEncryptedHistory
                         || object instanceof TLRPC.TL_messages_readDiscussion
                         || object instanceof TLRPC.TL_messages_readMessageContents
                         || object instanceof TLRPC.TL_channels_readHistory
                         || object instanceof TLRPC.TL_channels_readMessageContents)) {
-                    // Mimic Telegram's normal successful read response locally, without
-                    // transmitting the read request. This keeps callers' completion flow intact.
+                    // Keep the local completion flow alive without sending the read packet.
                     if (onComplete != null) {
                         TLRPC.TL_messages_affectedMessages fakeResponse = new TLRPC.TL_messages_affectedMessages();
                         fakeResponse.pts = -1;
