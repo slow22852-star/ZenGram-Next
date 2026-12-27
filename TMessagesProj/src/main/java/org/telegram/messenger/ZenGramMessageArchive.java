@@ -18,7 +18,7 @@ public final class ZenGramMessageArchive {
         Context context = ApplicationLoader.applicationContext;
         if (context == null) return;
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        if (!prefs.getBoolean("ghost_deleted", false)) return;
+        if (!prefs.getBoolean("ghost_deleted", true)) return;
         try {
             String body = message.message == null ? "" : message.message;
             String media = message.media == null ? "" : message.media.getClass().getSimpleName();
