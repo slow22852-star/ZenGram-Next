@@ -8675,6 +8675,20 @@ public class MessagesController extends BaseController implements NotificationCe
                             }
                             statusRequest = 0;
                         });
+                    } else if (blockOnlinePacket && !offlineSent && statusSettingState != 2) {
+                        // Reassert offline while the app is active; Telegram may still expose activity after user actions.
+                        statusSettingState = 2;
+                        if (statusRequest != 0) {
+                            getConnectionsManager().cancelRequest(statusRequest, true);
+                        }
+                        TL_account.updateStatus req = new TL_account.updateStatus();
+                        req.offline = true;
+                        statusRequest = getConnectionsManager().sendRequest(req, (response, error) -> {
+                            if (error == null) {
+                                offlineSent = true;
+                            }
+                            statusRequest = 0;
+                        });
                     }
                 }
             } else if (statusSettingState != 2 && !offlineSent && Math.abs(System.currentTimeMillis() - getConnectionsManager().getPauseTime()) >= 2000) {
