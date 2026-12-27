@@ -19546,17 +19546,15 @@ public class MessagesController extends BaseController implements NotificationCe
                 ArrayList<Integer> arrayList = deletedMessages.valueAt(a);
                 // ZenGram: capture before the storage queue removes the source rows.
                 try {
-                    for (int messageId : arrayList) {
-                        if (key == 0) {
-                            // Private-chat delete updates do not carry a dialog id.
-                            MessageObject cachedMessage = dialogMessagesByIds.get(messageId);
-                            if (cachedMessage != null) {
-                                ZenGramMessageArchive.save(cachedMessage.getDialogId(), cachedMessage.messageOwner);
-                            }
-                        } else {
-                            TLRPC.Message archivedMessage = getMessagesStorage().getMessage(key, messageId);
+                    ArrayList<Long> archiveDialogIds = key == 0
+                            ? getMessagesStorage().getDialogIdsToUpdate(key, arrayList)
+                            : new ArrayList<>();
+                    if (key != 0) archiveDialogIds.add(key);
+                    for (long archiveDialogId : archiveDialogIds) {
+                        for (int messageId : arrayList) {
+                            TLRPC.Message archivedMessage = getMessagesStorage().getMessage(archiveDialogId, messageId);
                             if (archivedMessage != null) {
-                                ZenGramMessageArchive.save(key, archivedMessage);
+                                ZenGramMessageArchive.save(archiveDialogId, archivedMessage);
                             }
                         }
                     }
