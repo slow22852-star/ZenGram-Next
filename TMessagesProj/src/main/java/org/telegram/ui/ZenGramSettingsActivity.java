@@ -24,6 +24,7 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.ActionBar;
@@ -212,6 +213,9 @@ public class ZenGramSettingsActivity extends BaseFragment {
                         .putBoolean("ghost_upload", checked);
             }
             editor.apply();
+            if ("premium_visual".equals(key)) {
+                refreshVisualName();
+            }
             if ("ghost_online".equals(key) || "ghost_enabled".equals(key)) {
                 try {
                     MessagesController.getInstance(UserConfig.selectedAccount).refreshZenGramOnlineStatus();
@@ -250,6 +254,7 @@ public class ZenGramSettingsActivity extends BaseFragment {
                 .setNegativeButton("Отмена", null)
                 .setNeutralButton("Убрать", (dialog, which) -> {
                     preferences.edit().putString("visual_name_emoji", "").apply();
+                    refreshVisualName();
                     Toast.makeText(context, "Эмодзи убрано", Toast.LENGTH_SHORT).show();
                 })
                 .setPositiveButton("Сохранить", (dialog, which) -> {
@@ -259,9 +264,18 @@ public class ZenGramSettingsActivity extends BaseFragment {
                         return;
                     }
                     preferences.edit().putString("visual_name_emoji", emoji).apply();
+                    refreshVisualName();
                     Toast.makeText(context, emoji.isEmpty() ? "Эмодзи очищено" : "Эмодзи сохранено", Toast.LENGTH_SHORT).show();
                 })
                 .show();
+    }
+
+    private void refreshVisualName() {
+        try {
+            NotificationCenter.getInstance(UserConfig.selectedAccount).postNotificationName(
+                    NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_NAME);
+        } catch (Exception ignored) {
+        }
     }
 
     private void addChoice(LinearLayout parent, Context context, String title, String subtitle, String value) {
