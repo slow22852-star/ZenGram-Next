@@ -421,7 +421,27 @@ public class ConnectionsManager extends BaseController {
         return requestToken;
     }
 
+    // Reassert offline after successful outgoing messages. Telegram can briefly
+    // mark an active account online as a side effect of sending; the offline
+    // packet is sent only after the send has been accepted by the server.
+    private boolean shouldReassertGhostOfflineAfterSend(TLObject object) {
+        if (!(object instanceof TLRPC.TL_messages_sendMessage
+                || object instanceof TLRPC.TL_messages_sendMedia
+                || object instanceof TLRPC.TL_messages_sendMultiMedia
+                || object instanceof TLRPC.TL_messages_forwardMessages)) {
+            return false;
+        }
+        android.content.Context appContext = ApplicationLoader.applicationContext;
+        if (appContext == null) {
+            return false;
+        }
+        android.content.SharedPreferences prefs = appContext.getSharedPreferences("zengram_settings", android.content.Context.MODE_PRIVATE);
+        return prefs.getBoolean("ghost_online", false)
+                && prefs.getBoolean("ghost_offline_after_send", true);
+    }
+
     private void sendRequestInternal(TLObject object, RequestDelegate onComplete, RequestDelegateTimestamp onCompleteTimestamp, QuickAckDelegate onQuickAck, WriteToSocketDelegate onWriteToSocket, int flags, int datacenterId, int connectionType, boolean immediate, int requestToken) {
+        final boolean reassertGhostOfflineAfterSend = shouldReassertGhostOfflineAfterSend(object);
         // ZenGram Ghost Mode transport hook. This is the final common point for
         // requests sent by UI and background controllers.
         try {
@@ -554,6 +574,15 @@ public class ConnectionsManager extends BaseController {
                         }
                         if (finalResponse != null) {
                             finalResponse.freeResources();
+                        }
+                        if (reassertGhostOfflineAfterSend && finalResponse != null && finalError == null) {
+                            TL_account.updateStatus offlineRequest = new TL_account.updateStatus();
+                            offlineRequest.offline = true;
+                            sendRequest(offlineRequest, (offlineResponse, offlineError) -> {
+                                if (offlineError != null && BuildVars.LOGS_ENABLED) {
+                                    FileLog.d("ZenGram Ghost Mode: offline reassertion failed: " + offlineError.text);
+                                }
+                            });
                         }
                     });
                 } catch (Exception e) {
