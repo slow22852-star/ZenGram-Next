@@ -12628,8 +12628,7 @@ public class MessagesController extends BaseController implements NotificationCe
     public void markMentionMessageAsRead(int mid, long channelId, long did) {
         SharedPreferences zenGramPreferences = ApplicationLoader.applicationContext
                 .getSharedPreferences("zengram_settings", Context.MODE_PRIVATE);
-        if (zenGramPreferences.getBoolean("ghost_enabled", false)
-                && zenGramPreferences.getBoolean("ghost_read", false)) {
+        if (zenGramPreferences.getBoolean("ghost_read", false)) {
             // Do not send a mention-content read packet while Ghost Mode is active.
             return;
         }
@@ -12761,8 +12760,7 @@ public class MessagesController extends BaseController implements NotificationCe
         if (!DialogObject.isEncryptedDialog(task.dialogId)) {
             SharedPreferences zenGramPreferences = ApplicationLoader.applicationContext
                     .getSharedPreferences("zengram_settings", Context.MODE_PRIVATE);
-            if (zenGramPreferences.getBoolean("ghost_enabled", false)
-                    && zenGramPreferences.getBoolean("ghost_read", false)) {
+            if (zenGramPreferences.getBoolean("ghost_read", false)) {
                 return;
             }
         }
