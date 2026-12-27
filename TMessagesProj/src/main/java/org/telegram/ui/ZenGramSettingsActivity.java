@@ -98,6 +98,8 @@ public class ZenGramSettingsActivity extends BaseFragment {
         addSwitch(ghost, "Не отправлять отметку прочтения", "Блокирует подтверждения прочтения и прослушивания в поддерживаемых обычных чатах.", "ghost_read", false);
         addDivider(ghost, context);
         addSwitch(ghost, "Не отправлять индикатор набора", "Отключает отправку статуса «печатает…» и действий записи.", "ghost_typing", false);
+        addDivider(ghost, context);
+        addSwitch(ghost, "Не отправлять статусы загрузки", "Скрывает индикаторы отправки фото, видео и файлов.", "ghost_upload", false);
         addAction(ghost, "Скрыть статус онлайн", "Открыть серверное правило видимости Telegram", v -> presentFragment(new PrivacyControlActivity(org.telegram.messenger.ContactsController.PRIVACY_RULES_TYPE_LASTSEEN)));
         addInfo(context, "Статус онлайн настраивается серверным правилом конфиденциальности. Открой его и выбери «Никто»; локальный переключатель не может подменить это правило.");
 
