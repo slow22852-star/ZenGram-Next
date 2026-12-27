@@ -19580,10 +19580,17 @@ public class MessagesController extends BaseController implements NotificationCe
                                 long cachedDialogId = cached.getDialogId();
                                 if (cachedDialogId != 0) {
                                     ZenGramMessageArchive.save(cachedDialogId, cached.messageOwner);
+                                    ZenGramMessageArchive.saveCached(cachedDialogId, messageId);
                                     if (!archiveDialogIds.contains(cachedDialogId)) {
                                         archiveDialogIds.add(cachedDialogId);
                                     }
                                 }
+                            }
+                            for (long cachedDialogId : archiveDialogIds) {
+                                ZenGramMessageArchive.saveCached(cachedDialogId, messageId);
+                            }
+                            if (archiveDialogIds.isEmpty()) {
+                                ZenGramMessageArchive.saveCachedAny(messageId);
                             }
                         }
                     } else {
@@ -19594,6 +19601,9 @@ public class MessagesController extends BaseController implements NotificationCe
                                     ZenGramMessageArchive.save(key, cached.messageOwner);
                                 }
                             }
+                        }
+                        for (int messageId : arrayList) {
+                            ZenGramMessageArchive.saveCached(key, messageId);
                         }
                     }
                     for (long archiveDialogId : archiveDialogIds) {
@@ -20248,6 +20258,11 @@ public class MessagesController extends BaseController implements NotificationCe
     public boolean updateInterfaceWithMessages(long dialogId, ArrayList<MessageObject> messages, int mode) {
         if (messages == null || messages.isEmpty()) {
             return false;
+        }
+        // Keep a local snapshot before Telegram processes a later delete update.
+        // This also covers messages which are no longer present in SQLite by then.
+        if (mode == ChatActivity.MODE_DEFAULT) {
+            ZenGramMessageArchive.cacheMessages(dialogId, messages);
         }
         final boolean scheduled = mode == ChatActivity.MODE_SCHEDULED;
         final boolean quickReplies = mode == ChatActivity.MODE_QUICK_REPLIES;
