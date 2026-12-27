@@ -19567,6 +19567,9 @@ public class MessagesController extends BaseController implements NotificationCe
                     ArrayList<Long> archiveDialogIds = key == 0
                             ? getMessagesStorage().getDialogIdsToUpdate(key, arrayList)
                             : new ArrayList<>();
+                    if (archiveDialogIds == null) {
+                        archiveDialogIds = new ArrayList<>();
+                    }
                     if (key != 0 && !archiveDialogIds.contains(key)) {
                         archiveDialogIds.add(key);
                     }
