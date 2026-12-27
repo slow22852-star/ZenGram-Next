@@ -8652,9 +8652,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 if (ApplicationLoader.mainInterfacePausedStageQueueTime != 0 && Math.abs(ApplicationLoader.mainInterfacePausedStageQueueTime - System.currentTimeMillis()) > 1000) {
                     SharedPreferences zenGramPreferences = ApplicationLoader.applicationContext
                             .getSharedPreferences("zengram_settings", Context.MODE_PRIVATE);
-                    boolean blockOnlinePacket = zenGramPreferences.getBoolean("ghost_enabled", false)
-                            && zenGramPreferences.getBoolean("ghost_online", false);
-                    if (!blockOnlinePacket && statusSettingState != 1 && (lastStatusUpdateTime == 0 || Math.abs(System.currentTimeMillis() - lastStatusUpdateTime) >= 55000 || offlineSent)) {
+                    if (statusSettingState != 1 && (lastStatusUpdateTime == 0 || Math.abs(System.currentTimeMillis() - lastStatusUpdateTime) >= 55000 || offlineSent)) {
                         statusSettingState = 1;
 
                         if (statusRequest != 0) {
@@ -8672,20 +8670,6 @@ public class MessagesController extends BaseController implements NotificationCe
                                 if (lastStatusUpdateTime != 0) {
                                     lastStatusUpdateTime += 5000;
                                 }
-                            }
-                            statusRequest = 0;
-                        });
-                    } else if (blockOnlinePacket && !offlineSent && statusSettingState != 2) {
-                        // Reassert offline while the app is active; Telegram may still expose activity after user actions.
-                        statusSettingState = 2;
-                        if (statusRequest != 0) {
-                            getConnectionsManager().cancelRequest(statusRequest, true);
-                        }
-                        TL_account.updateStatus req = new TL_account.updateStatus();
-                        req.offline = true;
-                        statusRequest = getConnectionsManager().sendRequest(req, (response, error) -> {
-                            if (error == null) {
-                                offlineSent = true;
                             }
                             statusRequest = 0;
                         });
