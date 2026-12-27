@@ -196,7 +196,30 @@ public class ZenGramSettingsActivity extends BaseFragment {
         row.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
         Switch toggle = new Switch(context);
         toggle.setChecked(preferences.getBoolean(key, defaultValue));
-        toggle.setOnCheckedChangeListener((button, checked) -> preferences.edit().putBoolean(key, checked).apply());
+        toggle.setOnCheckedChangeListener((button, checked) -> {
+            SharedPreferences.Editor editor = preferences.edit().putBoolean(key, checked);
+            if ("ghost_enabled".equals(key)) {
+                // AyuGram-style master switch: activate the complete Ghost Mode profile,
+                // while keeping every individual switch editable afterwards.
+                editor.putBoolean("ghost_deleted", checked)
+                        .putBoolean("ghost_online", checked)
+                        .putBoolean("ghost_read", checked)
+                        .putBoolean("ghost_typing", checked)
+                        .putBoolean("ghost_upload", checked);
+            }
+            editor.apply();
+            if ("ghost_enabled".equals(key)) {
+                // Refresh dependent switches when the master profile changes.
+                if (fragmentView != null) {
+                    fragmentView.post(() -> {
+                        if (getParentActivity() != null) {
+                            finishFragment();
+                            presentFragment(new ZenGramSettingsActivity());
+                        }
+                    });
+                }
+            }
+        });
         row.addView(toggle, LayoutHelper.createLinear(-2, -2, Gravity.CENTER_VERTICAL, 8, 0, 0, 0));
         row.setOnClickListener(v -> toggle.setChecked(!toggle.isChecked()));
         parent.addView(row, LayoutHelper.createLinear(-1, -2));
