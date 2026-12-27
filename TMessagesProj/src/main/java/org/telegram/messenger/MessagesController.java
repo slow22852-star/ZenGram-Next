@@ -12568,6 +12568,13 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void markMessageContentAsRead(MessageObject messageObject) {
+        SharedPreferences zenGramPreferences = ApplicationLoader.applicationContext
+                .getSharedPreferences("zengram_settings", Context.MODE_PRIVATE);
+        if (zenGramPreferences.getBoolean("ghost_enabled", false)
+                && zenGramPreferences.getBoolean("ghost_read", false)) {
+            // Keep the message in local history, but do not send Telegram's content-read request.
+            return;
+        }
         if (messageObject.scheduled) {
             return;
         }
