@@ -421,6 +421,46 @@ public class ConnectionsManager extends BaseController {
     }
 
     private void sendRequestInternal(TLObject object, RequestDelegate onComplete, RequestDelegateTimestamp onCompleteTimestamp, QuickAckDelegate onQuickAck, WriteToSocketDelegate onWriteToSocket, int flags, int datacenterId, int connectionType, boolean immediate, int requestToken) {
+        // ZenGram Ghost Mode request interceptor. Keep this at the transport boundary so
+        // all callers (including background tasks) obey the same privacy switches.
+        try {
+            android.content.Context appContext = ApplicationLoader.applicationContext;
+            if (appContext != null) {
+                android.content.SharedPreferences ghostPrefs = appContext.getSharedPreferences("zengram_settings", android.content.Context.MODE_PRIVATE);
+                boolean ghostEnabled = ghostPrefs.getBoolean("ghost_enabled", false);
+
+                if (ghostEnabled && ghostPrefs.getBoolean("ghost_typing", false)
+                        && (object instanceof TLRPC.TL_messages_setTyping
+                        || object instanceof TLRPC.TL_messages_setEncryptedTyping)) {
+                    return;
+                }
+
+                if (ghostEnabled && ghostPrefs.getBoolean("ghost_online", false)
+                        && object instanceof TLRPC.TL_account_updateStatus) {
+                    ((TLRPC.TL_account_updateStatus) object).offline = true;
+                }
+
+                if (ghostEnabled && ghostPrefs.getBoolean("ghost_read", false)
+                        && (object instanceof TLRPC.TL_messages_readHistory
+                        || object instanceof TLRPC.TL_messages_readEncryptedHistory
+                        || object instanceof TLRPC.TL_messages_readDiscussion
+                        || object instanceof TLRPC.TL_messages_readMessageContents
+                        || object instanceof TLRPC.TL_channels_readHistory
+                        || object instanceof TLRPC.TL_channels_readMessageContents)) {
+                    // Mimic Telegram's normal successful read response locally, without
+                    // transmitting the read request. This keeps callers' completion flow intact.
+                    if (onComplete != null) {
+                        TLRPC.TL_messages_affectedMessages fakeResponse = new TLRPC.TL_messages_affectedMessages();
+                        fakeResponse.pts = -1;
+                        fakeResponse.pts_count = 0;
+                        onComplete.run(fakeResponse, null);
+                    }
+                    return;
+                }
+            }
+        } catch (Exception ghostError) {
+            FileLog.e("ZenGram Ghost Mode request interceptor failed", ghostError);
+        }
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d("send request " + object + " with token = " + requestToken);
         }
