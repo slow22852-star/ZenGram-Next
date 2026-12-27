@@ -19560,12 +19560,39 @@ public class MessagesController extends BaseController implements NotificationCe
             for (int a = 0, size = deletedMessages.size(); a < size; a++) {
                 long key = deletedMessages.keyAt(a);
                 ArrayList<Integer> arrayList = deletedMessages.valueAt(a);
-                // ZenGram: capture before the storage queue removes the source rows.
+                // Archive from the in-memory message objects first. They can still be
+                // available when a just-received message has not reached SQLite yet.
+                // Then use SQLite as a fallback for messages that are not in memory.
                 try {
                     ArrayList<Long> archiveDialogIds = key == 0
                             ? getMessagesStorage().getDialogIdsToUpdate(key, arrayList)
                             : new ArrayList<>();
-                    if (key != 0) archiveDialogIds.add(key);
+                    if (key != 0 && !archiveDialogIds.contains(key)) {
+                        archiveDialogIds.add(key);
+                    }
+                    if (key == 0) {
+                        for (int messageId : arrayList) {
+                            MessageObject cached = dialogMessagesByIds.get(messageId);
+                            if (cached != null && cached.messageOwner != null) {
+                                long cachedDialogId = cached.getDialogId();
+                                if (cachedDialogId != 0) {
+                                    ZenGramMessageArchive.save(cachedDialogId, cached.messageOwner);
+                                    if (!archiveDialogIds.contains(cachedDialogId)) {
+                                        archiveDialogIds.add(cachedDialogId);
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        ArrayList<MessageObject> cachedMessages = dialogMessage.get(key);
+                        if (cachedMessages != null) {
+                            for (MessageObject cached : cachedMessages) {
+                                if (cached != null && cached.messageOwner != null && arrayList.contains(cached.getId())) {
+                                    ZenGramMessageArchive.save(key, cached.messageOwner);
+                                }
+                            }
+                        }
+                    }
                     for (long archiveDialogId : archiveDialogIds) {
                         for (int messageId : arrayList) {
                             TLRPC.Message archivedMessage = getMessagesStorage().getMessage(archiveDialogId, messageId);
