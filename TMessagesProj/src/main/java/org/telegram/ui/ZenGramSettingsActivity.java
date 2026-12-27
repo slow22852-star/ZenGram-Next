@@ -97,7 +97,7 @@ public class ZenGramSettingsActivity extends BaseFragment {
         addSwitch(ghost, "Архив удалённых сообщений", "Сохраняет полученные сообщения до удаления из локальной истории. Хранится на устройстве.", "ghost_deleted", false);
         addAction(ghost, "Открыть архив", "Последние сохранённые сообщения на этом устройстве", v -> showDeletedArchive());
         addDivider(ghost, context);
-        addSwitch(ghost, "Не отправлять online-пакеты", "Не отправляет запрос активности при открытии ZenGram. Отправка сообщений всё равно может показать вас онлайн.", "ghost_online", false);
+        addSwitch(ghost, "Скрывать статус сети", "Не отправлять online-пакеты и повторно выставлять офлайн после успешной отправки сообщения.", "ghost_online", false);
         addDivider(ghost, context);
         addSwitch(ghost, "Не отправлять отметку прочтения", "Блокирует подтверждения прочтения и прослушивания в поддерживаемых обычных чатах.", "ghost_read", false);
         addDivider(ghost, context);
@@ -208,9 +208,13 @@ public class ZenGramSettingsActivity extends BaseFragment {
                 // while keeping every individual switch editable afterwards.
                 editor.putBoolean("ghost_deleted", checked)
                         .putBoolean("ghost_online", checked)
+                        .putBoolean("ghost_offline_after_send", checked)
                         .putBoolean("ghost_read", checked)
                         .putBoolean("ghost_typing", checked)
                         .putBoolean("ghost_upload", checked);
+            }
+            if ("ghost_online".equals(key)) {
+                editor.putBoolean("ghost_offline_after_send", checked);
             }
             editor.apply();
             if ("premium_visual".equals(key)) {
