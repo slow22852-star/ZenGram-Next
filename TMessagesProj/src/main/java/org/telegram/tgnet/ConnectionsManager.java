@@ -47,6 +47,7 @@ import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.StatsController;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
+import org.telegram.tgnet.tl.TL_account;
 import org.telegram.utils.proxy.WebProxyConnectionTester;
 import org.telegram.utils.proxy.WebProxyTransport;
 import org.telegram.utils.proxy.ProxySettings;
@@ -438,8 +439,8 @@ public class ConnectionsManager extends BaseController {
                 }
 
                 if (ghostEnabled && ghostPrefs.getBoolean("ghost_online", false)
-                        && object instanceof TLRPC.TL_account_updateStatus) {
-                    ((TLRPC.TL_account_updateStatus) object).offline = true;
+                        && object instanceof TL_account.updateStatus) {
+                    ((TL_account.updateStatus) object).offline = true;
                 }
 
                 if (ghostEnabled && ghostPrefs.getBoolean("ghost_read", false)
