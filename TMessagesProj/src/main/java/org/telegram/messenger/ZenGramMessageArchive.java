@@ -21,6 +21,22 @@ public final class ZenGramMessageArchive {
         try {
             String body = message.message == null ? "" : message.message;
             String media = message.media == null ? "" : message.media.getClass().getSimpleName();
+            String mediaName = "";
+            String mediaMime = "";
+            long mediaSize = 0;
+            if (message.media != null && message.media.document != null) {
+                TLRPC.Document document = message.media.document;
+                mediaMime = document.mime_type == null ? "" : document.mime_type;
+                mediaSize = document.size;
+                if (document.attributes != null) {
+                    for (TLRPC.DocumentAttribute attribute : document.attributes) {
+                        if (attribute instanceof TLRPC.TL_documentAttributeFilename) {
+                            mediaName = ((TLRPC.TL_documentAttributeFilename) attribute).file_name;
+                            break;
+                        }
+                    }
+                }
+            }
             if (body.length() == 0 && media.length() == 0) return;
 
             JSONArray old = new JSONArray(prefs.getString(KEY, "[]"));
@@ -38,6 +54,9 @@ public final class ZenGramMessageArchive {
             item.put("deleted_at", System.currentTimeMillis());
             item.put("text", body);
             item.put("media", media);
+            item.put("media_name", mediaName);
+            item.put("media_mime", mediaMime);
+            item.put("media_size", mediaSize);
             JSONArray updated = new JSONArray();
             updated.put(item);
             int start = Math.max(0, old.length() - (MAX_ITEMS - 1));
