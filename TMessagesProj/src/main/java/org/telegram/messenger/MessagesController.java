@@ -19530,27 +19530,26 @@ public class MessagesController extends BaseController implements NotificationCe
             for (int a = 0, size = deletedMessages.size(); a < size; a++) {
                 long key = deletedMessages.keyAt(a);
                 ArrayList<Integer> arrayList = deletedMessages.valueAt(a);
-                getMessagesStorage().getStorageQueue().postRunnable(() -> {
-                    // ZenGram: preserve a copy before Telegram removes the message from its local database.
-                    try {
-                        for (int messageId : arrayList) {
-                            if (key == 0) {
-                                // Private-chat delete updates do not carry a dialog id.
-                                // Use the cached MessageObject to resolve the original dialog safely.
-                                MessageObject cachedMessage = dialogMessagesByIds.get(messageId);
-                                if (cachedMessage != null) {
-                                    ZenGramMessageArchive.save(cachedMessage.getDialogId(), cachedMessage.messageOwner);
-                                }
-                            } else {
-                                TLRPC.Message archivedMessage = getMessagesStorage().getMessage(key, messageId);
-                                if (archivedMessage != null) {
-                                    ZenGramMessageArchive.save(key, archivedMessage);
-                                }
+                // ZenGram: capture before the storage queue removes the source rows.
+                try {
+                    for (int messageId : arrayList) {
+                        if (key == 0) {
+                            // Private-chat delete updates do not carry a dialog id.
+                            MessageObject cachedMessage = dialogMessagesByIds.get(messageId);
+                            if (cachedMessage != null) {
+                                ZenGramMessageArchive.save(cachedMessage.getDialogId(), cachedMessage.messageOwner);
+                            }
+                        } else {
+                            TLRPC.Message archivedMessage = getMessagesStorage().getMessage(key, messageId);
+                            if (archivedMessage != null) {
+                                ZenGramMessageArchive.save(key, archivedMessage);
                             }
                         }
-                    } catch (Exception archiveError) {
-                        FileLog.e("ZenGram: could not archive deleted messages", archiveError);
                     }
+                } catch (Exception archiveError) {
+                    FileLog.e("ZenGram: could not archive deleted messages", archiveError);
+                }
+                getMessagesStorage().getStorageQueue().postRunnable(() -> {
                     ArrayList<Long> dialogIds = getMessagesStorage().markMessagesAsDeleted(key, arrayList, false, true, 0, 0);
                     getMessagesStorage().updateDialogsWithDeletedMessages(key, -key, arrayList, dialogIds);
                 });
