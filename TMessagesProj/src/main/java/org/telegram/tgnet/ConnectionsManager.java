@@ -428,7 +428,11 @@ public class ConnectionsManager extends BaseController {
         if (!(object instanceof TLRPC.TL_messages_sendMessage
                 || object instanceof TLRPC.TL_messages_sendMedia
                 || object instanceof TLRPC.TL_messages_sendMultiMedia
-                || object instanceof TLRPC.TL_messages_forwardMessages)) {
+                || object instanceof TLRPC.TL_messages_forwardMessages
+                || object instanceof TLRPC.TL_messages_sendInlineBotResult
+                || object instanceof TLRPC.TL_messages_sendEncrypted
+                || object instanceof TLRPC.TL_messages_sendEncryptedFile
+                || object instanceof TLRPC.TL_messages_sendEncryptedService)) {
             return false;
         }
         android.content.Context appContext = ApplicationLoader.applicationContext;
