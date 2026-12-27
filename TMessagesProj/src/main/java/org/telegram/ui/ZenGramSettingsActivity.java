@@ -12,6 +12,7 @@ import android.provider.OpenableColumns;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -22,6 +23,8 @@ import android.widget.Toast;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -105,7 +108,8 @@ public class ZenGramSettingsActivity extends BaseFragment {
 
         addSectionTitle(context, "ВНЕШНИЙ ВИД");
         LinearLayout appearance = addCard(context);
-        addSwitch(appearance, "Визуальные функции Premium", "Только оформление интерфейса; серверный Premium не активируется.", "premium_visual", true);
+        addSwitch(appearance, "Визуальные функции Premium", "Локальные эффекты и оформление; серверный Premium не активируется.", "premium_visual", true);
+        addAction(appearance, "Эмодзи возле моего имени", "Выбери смайлик — он будет виден только в ZenGram.", v -> chooseVisualNameEmoji(context));
 
         addSectionTitle(context, "СТИЛЬ ОБЩЕНИЯ");
         LinearLayout style = addCard(context);
@@ -208,6 +212,13 @@ public class ZenGramSettingsActivity extends BaseFragment {
                         .putBoolean("ghost_upload", checked);
             }
             editor.apply();
+            if ("ghost_online".equals(key) || "ghost_enabled".equals(key)) {
+                try {
+                    MessagesController.getInstance(UserConfig.selectedAccount).refreshZenGramOnlineStatus();
+                } catch (Exception statusError) {
+                    org.telegram.messenger.FileLog.e("ZenGram: failed to refresh online status", statusError);
+                }
+            }
             if ("ghost_enabled".equals(key)) {
                 // Refresh dependent switches when the master profile changes.
                 if (fragmentView != null) {
@@ -225,6 +236,34 @@ public class ZenGramSettingsActivity extends BaseFragment {
         parent.addView(row, LayoutHelper.createLinear(-1, -2));
     }
 
+    private void chooseVisualNameEmoji(Context context) {
+        EditText input = new EditText(context);
+        input.setSingleLine(true);
+        input.setTextSize(28);
+        input.setGravity(Gravity.CENTER);
+        input.setHint("🙂");
+        input.setText(preferences.getString("visual_name_emoji", ""));
+        new android.app.AlertDialog.Builder(context)
+                .setTitle("Эмодзи возле имени")
+                .setMessage("Это локальное оформление ZenGram. Настоящее имя Telegram и серверный Premium не меняются.")
+                .setView(input)
+                .setNegativeButton("Отмена", null)
+                .setNeutralButton("Убрать", (dialog, which) -> {
+                    preferences.edit().putString("visual_name_emoji", "").apply();
+                    Toast.makeText(context, "Эмодзи убрано", Toast.LENGTH_SHORT).show();
+                })
+                .setPositiveButton("Сохранить", (dialog, which) -> {
+                    String emoji = input.getText() == null ? "" : input.getText().toString().trim();
+                    if (emoji.length() > 16) {
+                        Toast.makeText(context, "Выбери один смайлик", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    preferences.edit().putString("visual_name_emoji", emoji).apply();
+                    Toast.makeText(context, emoji.isEmpty() ? "Эмодзи очищено" : "Эмодзи сохранено", Toast.LENGTH_SHORT).show();
+                })
+                .show();
+    }
+
     private void addChoice(LinearLayout parent, Context context, String title, String subtitle, String value) {
         LinearLayout row = new LinearLayout(context);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -235,7 +274,7 @@ public class ZenGramSettingsActivity extends BaseFragment {
         name.setText(title);
         name.setTextSize(15);
         name.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        name.setTextColor(0xFFF0F4F8);
+        name.setTextColor(0xFF1D2C3D);
         TextView desc = new TextView(context);
         desc.setText(subtitle);
         desc.setTextSize(11);
