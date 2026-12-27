@@ -33223,7 +33223,7 @@ public class ChatActivity extends BaseFragment implements
                 if (message != null && message.getDocument() != null && currentEncryptedChat == null) {
                     ActionBarMenuSubItem scanItem = new ActionBarMenuSubItem(getParentActivity(), true, false, themeDelegate);
                     scanItem.setMinimumWidth(AndroidUtilities.dp(200));
-                    scanItem.setTextAndIcon("Проверить файл · ZenGram Security", R.drawable.msg_file);
+                    scanItem.setTextAndIcon("Проверить файл · ZenGram Security", R.drawable.msg_info);
                     popupLayout.addView(scanItem);
                     scanItem.setOnClickListener(v1 -> {
                         File scanFile = FileLoader.getInstance(currentAccount).getPathToAttach(message.getDocument(), null, false, true);
