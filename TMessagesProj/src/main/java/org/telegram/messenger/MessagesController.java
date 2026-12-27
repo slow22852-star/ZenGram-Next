@@ -8640,6 +8640,12 @@ public class MessagesController extends BaseController implements NotificationCe
         });
     }
 
+    public void refreshZenGramOnlineStatus() {
+        lastStatusUpdateTime = 0;
+        statusSettingState = 0;
+        updateTimerProc();
+    }
+
     public void updateTimerProc() {
         long currentTime = System.currentTimeMillis();
 
@@ -8660,7 +8666,8 @@ public class MessagesController extends BaseController implements NotificationCe
                         }
 
                         TL_account.updateStatus req = new TL_account.updateStatus();
-                        req.offline = false;
+                        // Honor the local Ghost switch from the account status timer.
+                        req.offline = zenGramPreferences.getBoolean("ghost_online", false);
                         statusRequest = getConnectionsManager().sendRequest(req, (response, error) -> {
                             if (error == null) {
                                 lastStatusUpdateTime = System.currentTimeMillis();
@@ -9526,7 +9533,7 @@ public class MessagesController extends BaseController implements NotificationCe
         }
         SharedPreferences zenGramPreferences = ApplicationLoader.applicationContext
                 .getSharedPreferences("zengram_settings", Context.MODE_PRIVATE);
-        if (zenGramPreferences.getBoolean("ghost_enabled", false)) {
+        {
             boolean blockTyping = zenGramPreferences.getBoolean("ghost_typing", false)
                     && (action == 0 || action == 1 || action == 2 || action == 7);
             boolean blockUpload = zenGramPreferences.getBoolean("ghost_upload", false)
@@ -12577,8 +12584,7 @@ public class MessagesController extends BaseController implements NotificationCe
     public void markMessageContentAsRead(MessageObject messageObject) {
         SharedPreferences zenGramPreferences = ApplicationLoader.applicationContext
                 .getSharedPreferences("zengram_settings", Context.MODE_PRIVATE);
-        if (zenGramPreferences.getBoolean("ghost_enabled", false)
-                && zenGramPreferences.getBoolean("ghost_read", false)) {
+        if (zenGramPreferences.getBoolean("ghost_read", false)) {
             // Keep the message in local history, but do not send Telegram's content-read request.
             return;
         }
