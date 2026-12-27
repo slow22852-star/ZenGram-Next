@@ -47,6 +47,7 @@ import org.telegram.messenger.SharedConfig;
 import org.telegram.messenger.StatsController;
 import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.Utilities;
+import org.telegram.tgnet.tl.TL_account;
 import org.telegram.utils.proxy.WebProxyConnectionTester;
 import org.telegram.utils.proxy.WebProxyTransport;
 import org.telegram.utils.proxy.ProxySettings;
@@ -420,7 +421,88 @@ public class ConnectionsManager extends BaseController {
         return requestToken;
     }
 
+    // Reassert offline after successful outgoing messages. Telegram can briefly
+    // mark an active account online as a side effect of sending; the offline
+    // packet is sent only after the send has been accepted by the server.
+    private boolean shouldReassertGhostOfflineAfterSend(TLObject object) {
+        if (!(object instanceof TLRPC.TL_messages_sendMessage
+                || object instanceof TLRPC.TL_messages_sendMedia
+                || object instanceof TLRPC.TL_messages_sendMultiMedia
+                || object instanceof TLRPC.TL_messages_forwardMessages
+                || object instanceof TLRPC.TL_messages_sendInlineBotResult
+                || object instanceof TLRPC.TL_messages_sendEncrypted
+                || object instanceof TLRPC.TL_messages_sendEncryptedFile
+                || object instanceof TLRPC.TL_messages_sendEncryptedService)) {
+            return false;
+        }
+        android.content.Context appContext = ApplicationLoader.applicationContext;
+        if (appContext == null) {
+            return false;
+        }
+        android.content.SharedPreferences prefs = appContext.getSharedPreferences("zengram_settings", android.content.Context.MODE_PRIVATE);
+        return prefs.getBoolean("ghost_online", false)
+                && prefs.getBoolean("ghost_offline_after_send", true);
+    }
+
     private void sendRequestInternal(TLObject object, RequestDelegate onComplete, RequestDelegateTimestamp onCompleteTimestamp, QuickAckDelegate onQuickAck, WriteToSocketDelegate onWriteToSocket, int flags, int datacenterId, int connectionType, boolean immediate, int requestToken) {
+        final boolean reassertGhostOfflineAfterSend = shouldReassertGhostOfflineAfterSend(object);
+        // ZenGram Ghost Mode transport hook. This is the final common point for
+        // requests sent by UI and background controllers.
+        try {
+            android.content.Context appContext = ApplicationLoader.applicationContext;
+            if (appContext != null) {
+                android.content.SharedPreferences ghostPrefs = appContext.getSharedPreferences("zengram_settings", android.content.Context.MODE_PRIVATE);
+                boolean blockRead = ghostPrefs.getBoolean("ghost_read", false);
+                boolean blockTyping = ghostPrefs.getBoolean("ghost_typing", false);
+                boolean blockUpload = ghostPrefs.getBoolean("ghost_upload", false);
+
+                if (object instanceof TL_account.updateStatus
+                        && ghostPrefs.getBoolean("ghost_online", false)) {
+                    ((TL_account.updateStatus) object).offline = true;
+                }
+
+                if (object instanceof TLRPC.TL_messages_setTyping
+                        || object instanceof TLRPC.TL_messages_setEncryptedTyping) {
+                    boolean isUploadAction = false;
+                    if (object instanceof TLRPC.TL_messages_setTyping) {
+                        TLRPC.TL_messages_setTyping typingRequest = (TLRPC.TL_messages_setTyping) object;
+                        TLRPC.SendMessageAction action = typingRequest.action;
+                        isUploadAction = action instanceof TLRPC.TL_sendMessageUploadDocumentAction
+                                || action instanceof TLRPC.TL_sendMessageUploadDocumentAction_old
+                                || action instanceof TLRPC.TL_sendMessageUploadPhotoAction
+                                || action instanceof TLRPC.TL_sendMessageUploadPhotoAction_old
+                                || action instanceof TLRPC.TL_sendMessageUploadVideoAction
+                                || action instanceof TLRPC.TL_sendMessageUploadVideoAction_old
+                                || action instanceof TLRPC.TL_sendMessageUploadAudioAction
+                                || action instanceof TLRPC.TL_sendMessageUploadAudioAction_old
+                                || action instanceof TLRPC.TL_sendMessageUploadRoundAction
+                                || action instanceof TLRPC.TL_sendMessageUploadRoundAction_layer66;
+                    }
+                    if ((isUploadAction && blockUpload) || (!isUploadAction && blockTyping)) {
+                        return;
+                    }
+                }
+
+                if (blockRead
+                        && (object instanceof TLRPC.TL_messages_readHistory
+                        || object instanceof TLRPC.TL_messages_readEncryptedHistory
+                        || object instanceof TLRPC.TL_messages_readDiscussion
+                        || object instanceof TLRPC.TL_messages_readMessageContents
+                        || object instanceof TLRPC.TL_channels_readHistory
+                        || object instanceof TLRPC.TL_channels_readMessageContents)) {
+                    // Keep the local completion flow alive without sending the read packet.
+                    if (onComplete != null) {
+                        TLRPC.TL_messages_affectedMessages fakeResponse = new TLRPC.TL_messages_affectedMessages();
+                        fakeResponse.pts = -1;
+                        fakeResponse.pts_count = 0;
+                        onComplete.run(fakeResponse, null);
+                    }
+                    return;
+                }
+            }
+        } catch (Exception ghostError) {
+            FileLog.e("ZenGram Ghost Mode request interceptor failed", ghostError);
+        }
         if (BuildVars.LOGS_ENABLED) {
             FileLog.d("send request " + object + " with token = " + requestToken);
         }
@@ -496,6 +578,15 @@ public class ConnectionsManager extends BaseController {
                         }
                         if (finalResponse != null) {
                             finalResponse.freeResources();
+                        }
+                        if (reassertGhostOfflineAfterSend && finalResponse != null && finalError == null) {
+                            TL_account.updateStatus offlineRequest = new TL_account.updateStatus();
+                            offlineRequest.offline = true;
+                            sendRequest(offlineRequest, (offlineResponse, offlineError) -> {
+                                if (offlineError != null && BuildVars.LOGS_ENABLED) {
+                                    FileLog.d("ZenGram Ghost Mode: offline reassertion failed: " + offlineError.text);
+                                }
+                            });
                         }
                     });
                 } catch (Exception e) {

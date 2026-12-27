@@ -8770,6 +8770,43 @@ public class MessagesStorage extends BaseController {
         return result[0];
     }
 
+    public ArrayList<Long> getDialogIdsToUpdate(long dialogId, ArrayList<Integer> messageIds) {
+        ArrayList<Long> result = new ArrayList<>();
+        if (messageIds == null || messageIds.isEmpty()) {
+            return result;
+        }
+        StringBuilder ids = new StringBuilder();
+        for (int i = 0; i < messageIds.size(); i++) {
+            if (i > 0) ids.append(',');
+            ids.append(messageIds.get(i));
+        }
+        java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+        storageQueue.postRunnable(() -> {
+            SQLiteCursor cursor = null;
+            try {
+                String query = dialogId != 0
+                        ? "SELECT DISTINCT uid FROM messages_v2 WHERE mid IN(" + ids + ") AND uid = " + dialogId
+                        : "SELECT DISTINCT uid FROM messages_v2 WHERE mid IN(" + ids + ") AND is_channel = 0";
+                cursor = database.queryFinalized(query);
+                while (cursor.next()) {
+                    long id = cursor.longValue(0);
+                    if (!result.contains(id)) result.add(id);
+                }
+            } catch (Exception e) {
+                FileLog.e("ZenGram: failed to resolve deleted message dialogs", e);
+            } finally {
+                if (cursor != null) cursor.dispose();
+                latch.countDown();
+            }
+        });
+        try {
+            latch.await();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        return result;
+    }
+
     public TLRPC.Message getMessage(long dialogId, long msgId) {
         CountDownLatch countDownLatch = new CountDownLatch(1);
         AtomicReference<TLRPC.Message> ref = new AtomicReference<>();

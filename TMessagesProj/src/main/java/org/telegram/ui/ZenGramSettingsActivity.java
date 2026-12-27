@@ -12,6 +12,8 @@ import android.provider.OpenableColumns;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
+import android.widget.ProgressBar;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Switch;
@@ -21,6 +23,9 @@ import android.widget.Toast;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.MessagesController;
+import org.telegram.messenger.NotificationCenter;
+import org.telegram.messenger.UserConfig;
 import org.telegram.messenger.R;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.BaseFragment;
@@ -32,6 +37,11 @@ import java.security.MessageDigest;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
+import android.os.Handler;
+import android.os.Looper;
 
 public class ZenGramSettingsActivity extends BaseFragment {
 
@@ -39,6 +49,8 @@ public class ZenGramSettingsActivity extends BaseFragment {
     private SharedPreferences preferences;
     private LinearLayout root;
     private TextView scanResult;
+    private final ExecutorService scanExecutor = Executors.newSingleThreadExecutor();
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     public ZenGramSettingsActivity() {
         super();
@@ -59,20 +71,20 @@ public class ZenGramSettingsActivity extends BaseFragment {
         ScrollView scroll = new ScrollView(context);
         scroll.setFillViewport(true);
         scroll.setClipToPadding(false);
-        scroll.setBackgroundColor(0xFF0D1520);
+        scroll.setBackgroundColor(0xFFF3F6FA);
         root = new LinearLayout(context);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(AndroidUtilities.dp(16), AndroidUtilities.dp(16), AndroidUtilities.dp(16), AndroidUtilities.dp(32));
         scroll.addView(root, new ScrollView.LayoutParams(-1, -2));
 
         addHero(context);
-        addSectionTitle(context, "ЗАЩИТА УСТРОЙСТВА");
+        addSectionTitle(context, "БЕЗОПАСНОСТЬ");
         LinearLayout security = addCard(context);
-        addSwitch(security, "Режим безопасности", "Основной переключатель защитных функций.", "security_enabled", true);
+        addSwitch(security, "Защита ZenGram", "Управление локальными проверками и предупреждениями.", "security_enabled", true);
         addSwitch(security, "Проверять вложения", "Показывать напоминание перед открытием неизвестных файлов.", "warn_files", true);
-        addAction(security, "Проверить файл", "Проверка имени, типа и SHA-256", v -> chooseFile());
+        addAction(security, "Выбрать файл для проверки", "Локальный анализ структуры и SHA-256", v -> chooseFile());
         scanResult = new TextView(context);
-        scanResult.setText("Выбери файл, чтобы выполнить локальную предварительную проверку. Это не полноценный антивирус.");
+        scanResult.setText("Проверка выполняется в фоне, показывает прогресс и поддерживает отмену. Это локальный анализ, а не гарантия отсутствия вредоносного кода.");
         scanResult.setTextSize(12);
         scanResult.setTextColor(0xFF9EADBD);
         scanResult.setPadding(AndroidUtilities.dp(14), AndroidUtilities.dp(12), AndroidUtilities.dp(14), AndroidUtilities.dp(14));
@@ -82,18 +94,23 @@ public class ZenGramSettingsActivity extends BaseFragment {
         LinearLayout ghost = addCard(context);
         addSwitch(ghost, "Режим призрака", "Включает локальные функции ZenGram, отмеченные ниже.", "ghost_enabled", false);
         addDivider(ghost, context);
-        addSwitch(ghost, "Архив удалённых сообщений", "Сохраняет входящий текст локально до удаления из истории чата.", "ghost_deleted", false);
+        addSwitch(ghost, "Архив удалённых сообщений", "Сохраняет полученные сообщения до удаления из локальной истории. Хранится на устройстве.", "ghost_deleted", true);
         addAction(ghost, "Открыть архив", "Последние сохранённые сообщения на этом устройстве", v -> showDeletedArchive());
         addDivider(ghost, context);
-        addSwitch(ghost, "Не отправлять отметку прочтения", "ZenGram не отправляет обычное подтверждение прочтения, пока режим призрака включён.", "ghost_read", false);
+        addSwitch(ghost, "Скрывать статус сети", "Не отправлять online-пакеты и повторно выставлять офлайн после успешной отправки сообщения.", "ghost_online", false);
+        addDivider(ghost, context);
+        addSwitch(ghost, "Не отправлять отметку прочтения", "Блокирует подтверждения прочтения и прослушивания в поддерживаемых обычных чатах.", "ghost_read", false);
         addDivider(ghost, context);
         addSwitch(ghost, "Не отправлять индикатор набора", "Отключает отправку статуса «печатает…» и действий записи.", "ghost_typing", false);
+        addDivider(ghost, context);
+        addSwitch(ghost, "Не отправлять статусы загрузки", "Скрывает индикаторы отправки фото, видео и файлов.", "ghost_upload", false);
         addAction(ghost, "Скрыть статус онлайн", "Открыть серверное правило видимости Telegram", v -> presentFragment(new PrivacyControlActivity(org.telegram.messenger.ContactsController.PRIVACY_RULES_TYPE_LASTSEEN)));
         addInfo(context, "Статус онлайн настраивается серверным правилом конфиденциальности. Открой его и выбери «Никто»; локальный переключатель не может подменить это правило.");
 
         addSectionTitle(context, "ВНЕШНИЙ ВИД");
         LinearLayout appearance = addCard(context);
-        addSwitch(appearance, "Визуальные функции Premium", "Только оформление интерфейса; серверный Premium не активируется.", "premium_visual", true);
+        addSwitch(appearance, "Визуальные функции Premium", "Локальные эффекты и оформление; серверный Premium не активируется.", "premium_visual", true);
+        addAction(appearance, "Эмодзи возле моего имени", "Выбери смайлик — он будет виден только в ZenGram.", v -> chooseVisualNameEmoji(context));
 
         addSectionTitle(context, "СТИЛЬ ОБЩЕНИЯ");
         LinearLayout style = addCard(context);
@@ -118,19 +135,19 @@ public class ZenGramSettingsActivity extends BaseFragment {
         hero.setOrientation(LinearLayout.VERTICAL);
         hero.setPadding(AndroidUtilities.dp(18), AndroidUtilities.dp(18), AndroidUtilities.dp(18), AndroidUtilities.dp(18));
         GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xFF293F59, 0xFF17283B, 0xFF17212E});
+                new int[]{0xFFDFEDFF, 0xFFF2F7FD, 0xFFFFFFFF});
         bg.setCornerRadius(AndroidUtilities.dp(20));
         hero.setBackground(bg);
         TextView title = new TextView(context);
         title.setText("ZenGram");
         title.setTextSize(25);
         title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        title.setTextColor(0xFFF4F7FB);
+        title.setTextColor(0xFF172B43);
         hero.addView(title);
         TextView subtitle = new TextView(context);
         subtitle.setText("Центр управления приватностью и оформлением");
         subtitle.setTextSize(13);
-        subtitle.setTextColor(0xFFB7C7D8);
+        subtitle.setTextColor(0xFF63758A);
         LinearLayout.LayoutParams lp = LayoutHelper.createLinear(-1, -2);
         lp.topMargin = AndroidUtilities.dp(5);
         hero.addView(subtitle, lp);
@@ -142,7 +159,7 @@ public class ZenGramSettingsActivity extends BaseFragment {
         card.setOrientation(LinearLayout.VERTICAL);
         card.setClipToOutline(true);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xFF182534);
+        bg.setColor(0xFFFFFFFF);
         bg.setCornerRadius(AndroidUtilities.dp(16));
         card.setBackground(bg);
         root.addView(card, LayoutHelper.createLinear(-1, -2, 0, 0, 0, 8));
@@ -155,7 +172,7 @@ public class ZenGramSettingsActivity extends BaseFragment {
         label.setTextSize(11);
         label.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         label.setLetterSpacing(0.08f);
-        label.setTextColor(0xFF7FADE0);
+        label.setTextColor(0xFF3976B8);
         label.setPadding(AndroidUtilities.dp(4), AndroidUtilities.dp(18), AndroidUtilities.dp(4), AndroidUtilities.dp(9));
         root.addView(label, LayoutHelper.createLinear(-1, -2));
     }
@@ -171,12 +188,12 @@ public class ZenGramSettingsActivity extends BaseFragment {
         name.setText(title);
         name.setTextSize(15);
         name.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        name.setTextColor(0xFFF0F4F8);
+        name.setTextColor(0xFF1D2C3D);
         TextView description = new TextView(context);
         description.setText(subtitle);
         description.setTextSize(11);
         description.setLineSpacing(AndroidUtilities.dp(1), 1.0f);
-        description.setTextColor(0xFF9AAABD);
+        description.setTextColor(0xFF68798C);
         labels.addView(name);
         LinearLayout.LayoutParams descLp = LayoutHelper.createLinear(-1, -2);
         descLp.topMargin = AndroidUtilities.dp(3);
@@ -184,10 +201,85 @@ public class ZenGramSettingsActivity extends BaseFragment {
         row.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
         Switch toggle = new Switch(context);
         toggle.setChecked(preferences.getBoolean(key, defaultValue));
-        toggle.setOnCheckedChangeListener((button, checked) -> preferences.edit().putBoolean(key, checked).apply());
+        toggle.setOnCheckedChangeListener((button, checked) -> {
+            SharedPreferences.Editor editor = preferences.edit().putBoolean(key, checked);
+            if ("ghost_enabled".equals(key)) {
+                // AyuGram-style master switch: activate the complete Ghost Mode profile,
+                // while keeping every individual switch editable afterwards.
+                editor.putBoolean("ghost_deleted", checked)
+                        .putBoolean("ghost_online", checked)
+                        .putBoolean("ghost_offline_after_send", checked)
+                        .putBoolean("ghost_read", checked)
+                        .putBoolean("ghost_typing", checked)
+                        .putBoolean("ghost_upload", checked);
+            }
+            if ("ghost_online".equals(key)) {
+                editor.putBoolean("ghost_offline_after_send", checked);
+            }
+            editor.apply();
+            if ("premium_visual".equals(key)) {
+                refreshVisualName();
+            }
+            if ("ghost_online".equals(key) || "ghost_enabled".equals(key)) {
+                try {
+                    MessagesController.getInstance(UserConfig.selectedAccount).refreshZenGramOnlineStatus();
+                } catch (Exception statusError) {
+                    org.telegram.messenger.FileLog.e("ZenGram: failed to refresh online status", statusError);
+                }
+            }
+            if ("ghost_enabled".equals(key)) {
+                // Refresh dependent switches when the master profile changes.
+                if (fragmentView != null) {
+                    fragmentView.post(() -> {
+                        if (getParentActivity() != null) {
+                            finishFragment();
+                            presentFragment(new ZenGramSettingsActivity());
+                        }
+                    });
+                }
+            }
+        });
         row.addView(toggle, LayoutHelper.createLinear(-2, -2, Gravity.CENTER_VERTICAL, 8, 0, 0, 0));
         row.setOnClickListener(v -> toggle.setChecked(!toggle.isChecked()));
         parent.addView(row, LayoutHelper.createLinear(-1, -2));
+    }
+
+    private void chooseVisualNameEmoji(Context context) {
+        EditText input = new EditText(context);
+        input.setSingleLine(true);
+        input.setTextSize(28);
+        input.setGravity(Gravity.CENTER);
+        input.setHint("🙂");
+        input.setText(preferences.getString("visual_name_emoji", ""));
+        new android.app.AlertDialog.Builder(context)
+                .setTitle("Эмодзи возле имени")
+                .setMessage("Это локальное оформление ZenGram. Настоящее имя Telegram и серверный Premium не меняются.")
+                .setView(input)
+                .setNegativeButton("Отмена", null)
+                .setNeutralButton("Убрать", (dialog, which) -> {
+                    preferences.edit().putString("visual_name_emoji", "").apply();
+                    refreshVisualName();
+                    Toast.makeText(context, "Эмодзи убрано", Toast.LENGTH_SHORT).show();
+                })
+                .setPositiveButton("Сохранить", (dialog, which) -> {
+                    String emoji = input.getText() == null ? "" : input.getText().toString().trim();
+                    if (emoji.length() > 16) {
+                        Toast.makeText(context, "Выбери один смайлик", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    preferences.edit().putString("visual_name_emoji", emoji).apply();
+                    refreshVisualName();
+                    Toast.makeText(context, emoji.isEmpty() ? "Эмодзи очищено" : "Эмодзи сохранено", Toast.LENGTH_SHORT).show();
+                })
+                .show();
+    }
+
+    private void refreshVisualName() {
+        try {
+            NotificationCenter.getInstance(UserConfig.selectedAccount).postNotificationName(
+                    NotificationCenter.updateInterfaces, MessagesController.UPDATE_MASK_NAME);
+        } catch (Exception ignored) {
+        }
     }
 
     private void addChoice(LinearLayout parent, Context context, String title, String subtitle, String value) {
@@ -200,11 +292,11 @@ public class ZenGramSettingsActivity extends BaseFragment {
         name.setText(title);
         name.setTextSize(15);
         name.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        name.setTextColor(0xFFF0F4F8);
+        name.setTextColor(0xFF1D2C3D);
         TextView desc = new TextView(context);
         desc.setText(subtitle);
         desc.setTextSize(11);
-        desc.setTextColor(0xFF9AAABD);
+        desc.setTextColor(0xFF68798C);
         labels.addView(name);
         labels.addView(desc);
         row.addView(labels, new LinearLayout.LayoutParams(0, -2, 1));
@@ -212,7 +304,7 @@ public class ZenGramSettingsActivity extends BaseFragment {
         selected.setText(preferences.getString("chat_style", "normal").equals(value) ? "✓" : "");
         selected.setTextSize(20);
         selected.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        selected.setTextColor(0xFF62B6FF);
+        selected.setTextColor(0xFF287DD1);
         row.addView(selected);
         row.setOnClickListener(v -> {
             preferences.edit().putString("chat_style", value).apply();
@@ -238,7 +330,7 @@ public class ZenGramSettingsActivity extends BaseFragment {
         name.setText(title + "  ›");
         name.setTextSize(15);
         name.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
-        name.setTextColor(0xFF70B8FF);
+        name.setTextColor(0xFF287DD1);
         TextView desc = new TextView(getParentActivity());
         desc.setText(subtitle);
         desc.setTextSize(11);
@@ -254,7 +346,7 @@ public class ZenGramSettingsActivity extends BaseFragment {
         TextView info = new TextView(context);
         info.setText(text);
         info.setTextSize(11);
-        info.setTextColor(0xFF9AAABD);
+        info.setTextColor(0xFF68798C);
         info.setPadding(AndroidUtilities.dp(4), AndroidUtilities.dp(2), AndroidUtilities.dp(4), AndroidUtilities.dp(12));
         root.addView(info, LayoutHelper.createLinear(-1, -2));
     }
@@ -270,15 +362,15 @@ public class ZenGramSettingsActivity extends BaseFragment {
 
     private void addDivider(LinearLayout parent, Context context) {
         View divider = new View(context);
-        divider.setBackgroundColor(0xFF293849);
+        divider.setBackgroundColor(0xFFE8EDF3);
         parent.addView(divider, LayoutHelper.createLinear(-1, 1));
     }
 
     private void showDeletedArchive() {
-        if (!preferences.getBoolean("ghost_deleted", false)) {
+        if (!preferences.getBoolean("ghost_deleted", true)) {
             new android.app.AlertDialog.Builder(getParentActivity())
                     .setTitle("Архив выключен")
-                    .setMessage("Включи «Архив удалённых сообщений». С этого момента ZenGram будет сохранять входящий текст, который успел получить до удаления.")
+                    .setMessage("Включи «Архив удалённых сообщений». ZenGram будет сохранять полученные сообщения и сведения о вложениях до удаления из локальной истории.")
                     .setPositiveButton("Понятно", null)
                     .show();
             return;
@@ -288,7 +380,7 @@ public class ZenGramSettingsActivity extends BaseFragment {
             if (archive.length() == 0) {
                 new android.app.AlertDialog.Builder(getParentActivity())
                         .setTitle("Архив пуст")
-                        .setMessage("Новые входящие текстовые сообщения будут появляться здесь, если отправитель удалит их после доставки в ZenGram.")
+                        .setMessage("Здесь появятся сообщения, которые ZenGram успел сохранить до получения события удаления.")
                         .setPositiveButton("ОК", null)
                         .show();
                 return;
@@ -300,7 +392,12 @@ public class ZenGramSettingsActivity extends BaseFragment {
                 long deletedAt = item.optLong("deleted_at", 0);
                 text.append("Удалено · ").append(deletedAt > 0 ? format.format(new Date(deletedAt)) : "дата неизвестна")
                         .append("\n").append(item.optString("text", ""))
+                        .append(item.optString("media", "").isEmpty() ? "" : "\nВложение: " + item.optString("media"))
+                        .append(item.optString("media_name", "").isEmpty() ? "" : "\nИмя файла: " + item.optString("media_name"))
+                        .append(item.optString("media_mime", "").isEmpty() ? "" : "\nТип: " + item.optString("media_mime"))
+                        .append(item.optLong("media_size", 0) <= 0 ? "" : "\nРазмер: " + android.text.format.Formatter.formatShortFileSize(getParentActivity(), item.optLong("media_size", 0)))
                         .append("\nДиалог: ").append(item.optLong("dialog_id", 0))
+                        .append(" · ID: ").append(item.optInt("message_id", 0))
                         .append("\n\n");
             }
             new android.app.AlertDialog.Builder(getParentActivity())
@@ -332,22 +429,58 @@ public class ZenGramSettingsActivity extends BaseFragment {
     public void onActivityResultFragment(int requestCode, int resultCode, Intent data) {
         if (requestCode != FILE_SCAN_REQUEST || resultCode != Activity.RESULT_OK || data == null || data.getData() == null) return;
         Uri uri = data.getData();
-        String name = getFileName(uri);
-        String lower = name.toLowerCase(Locale.US);
-        boolean riskyExtension = lower.endsWith(".apk") || lower.endsWith(".exe") || lower.endsWith(".dll")
-                || lower.endsWith(".bat") || lower.endsWith(".cmd") || lower.endsWith(".scr")
-                || lower.endsWith(".js") || lower.endsWith(".vbs") || lower.endsWith(".sh");
-        String hash = "не удалось вычислить";
-        String signature = "неизвестный тип";
-        try (InputStream input = getParentActivity().getContentResolver().openInputStream(uri)) {
-            if (input != null) {
+        try {
+            getParentActivity().getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        } catch (Exception ignored) {
+        }
+        startAsyncScan(uri, getFileName(uri));
+    }
+
+    private void startAsyncScan(Uri uri, String name) {
+        final Context context = getParentActivity();
+        if (context == null) return;
+        final java.util.concurrent.atomic.AtomicBoolean cancelled = new java.util.concurrent.atomic.AtomicBoolean(false);
+        final LinearLayout panel = new LinearLayout(context);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(AndroidUtilities.dp(20), AndroidUtilities.dp(18), AndroidUtilities.dp(20), AndroidUtilities.dp(12));
+        TextView status = new TextView(context);
+        status.setText("Подготовка анализа…");
+        status.setTextSize(14);
+        status.setTextColor(0xFF26384C);
+        panel.addView(status, LayoutHelper.createLinear(-1, -2));
+        ProgressBar progress = new ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal);
+        progress.setMax(100);
+        progress.setProgress(0);
+        LinearLayout.LayoutParams progressParams = LayoutHelper.createLinear(-1, 8);
+        progressParams.topMargin = AndroidUtilities.dp(14);
+        panel.addView(progress, progressParams);
+        TextView percent = new TextView(context);
+        percent.setText("0%");
+        percent.setTextSize(12);
+        percent.setTextColor(0xFF718197);
+        LinearLayout.LayoutParams percentParams = LayoutHelper.createLinear(-1, -2);
+        percentParams.topMargin = AndroidUtilities.dp(8);
+        panel.addView(percent, percentParams);
+        final android.app.AlertDialog dialog = new android.app.AlertDialog.Builder(context)
+                .setTitle("ZenGram Security")
+                .setView(panel)
+                .setNegativeButton("Отменить", (d, which) -> cancelled.set(true))
+                .setOnCancelListener(d -> cancelled.set(true))
+                .create();
+        dialog.show();
+        scanExecutor.execute(() -> {
+            String report;
+            try (InputStream input = context.getContentResolver().openInputStream(uri)) {
+                if (input == null) throw new Exception("Не удалось открыть файл");
+                long totalSize = getFileSize(uri);
                 MessageDigest digest = MessageDigest.getInstance("SHA-256");
-                byte[] buffer = new byte[8192];
-                int read;
-                int total = 0;
-                byte[] first = new byte[8];
+                byte[] buffer = new byte[32 * 1024];
+                byte[] first = new byte[16];
                 int firstCount = 0;
+                long total = 0;
+                int read;
                 while ((read = input.read(buffer)) != -1) {
+                    if (cancelled.get()) return;
                     digest.update(buffer, 0, read);
                     if (firstCount < first.length) {
                         int copy = Math.min(read, first.length - firstCount);
@@ -355,24 +488,74 @@ public class ZenGramSettingsActivity extends BaseFragment {
                         firstCount += copy;
                     }
                     total += read;
-                    if (total > 100 * 1024 * 1024) throw new Exception("Файл больше 100 МБ");
+                    if (total > 250L * 1024L * 1024L) throw new Exception("Файл превышает лимит проверки 250 МБ");
+                    final long scanned = total;
+                    final int value = totalSize > 0 ? (int) Math.min(99, total * 100 / totalSize) : (int) Math.min(95, total / (1024 * 1024));
+                    mainHandler.post(() -> {
+                        if (!dialog.isShowing() || cancelled.get()) return;
+                        progress.setProgress(value);
+                        percent.setText(value + "%");
+                        status.setText("Анализ содержимого · " + formatSize(scanned));
+                    });
                 }
-                StringBuilder hex = new StringBuilder();
-                for (byte b : digest.digest()) hex.append(String.format(Locale.US, "%02x", b));
-                hash = hex.toString();
-                if (firstCount >= 2 && first[0] == 'M' && first[1] == 'Z') signature = "Windows executable (MZ)";
-                else if (firstCount >= 4 && first[0] == 0x7f && first[1] == 'E' && first[2] == 'L' && first[3] == 'F') signature = "ELF executable";
-                else if (firstCount >= 4 && first[0] == 'P' && first[1] == 'K') signature = "ZIP/archive container";
-                else if (firstCount >= 4 && first[0] == (byte) 0x89 && first[1] == 'P' && first[2] == 'N' && first[3] == 'G') signature = "PNG image";
+                StringBuilder hash = new StringBuilder();
+                for (byte b : digest.digest()) hash.append(String.format(Locale.US, "%02x", b));
+                String signature = detectSignature(first, firstCount);
+                String lower = name.toLowerCase(Locale.US);
+                boolean risky = lower.endsWith(".apk") || lower.endsWith(".exe") || lower.endsWith(".dll")
+                        || lower.endsWith(".bat") || lower.endsWith(".cmd") || lower.endsWith(".scr")
+                        || lower.endsWith(".js") || lower.endsWith(".vbs") || lower.endsWith(".sh");
+                report = "Проверка завершена\nФайл: " + name + "\nРазмер: " + formatSize(total)
+                        + "\nТип по сигнатуре: " + signature
+                        + "\nРасширение: " + (risky ? "потенциально исполняемый формат" : "без очевидного риска по расширению")
+                        + "\nSHA-256: " + hash
+                        + "\n\nОграничения: проверены размер, хеш и начальная сигнатура. Код не запускается; антивирусная эвристика и проверка репутации не выполнялись. Не открывай неизвестные файлы.";
+            } catch (Exception e) {
+                report = "Проверка не завершена: " + e.getMessage();
             }
-        } catch (Exception e) {
-            scanResult.setText("Не удалось полностью проверить файл: " + e.getMessage());
-            return;
+            final String result = report;
+            mainHandler.post(() -> {
+                if (cancelled.get() || getParentActivity() == null || getParentActivity().isFinishing()) return;
+                if (dialog.isShowing()) dialog.dismiss();
+                scanResult.setText(result);
+                new android.app.AlertDialog.Builder(context)
+                        .setTitle(result.startsWith("Проверка завершена") ? "Отчёт ZenGram Security" : "Ошибка проверки")
+                        .setMessage(result)
+                        .setPositiveButton("Закрыть", null)
+                        .show();
+            });
+        });
+    }
+
+    private long getFileSize(Uri uri) {
+        Cursor cursor = null;
+        try {
+            cursor = getParentActivity().getContentResolver().query(uri, new String[]{OpenableColumns.SIZE}, null, null, null);
+            if (cursor != null && cursor.moveToFirst()) {
+                int index = cursor.getColumnIndex(OpenableColumns.SIZE);
+                if (index >= 0 && !cursor.isNull(index)) return cursor.getLong(index);
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (cursor != null) cursor.close();
         }
-        String status = riskyExtension ? "ПОДОЗРИТЕЛЬНЫЙ ТИП ФАЙЛА" : "ЯВНЫХ ПРИЗНАКОВ ПО РАСШИРЕНИЮ НЕ НАЙДЕНО";
-        scanResult.setText("Результат предварительной проверки\nФайл: " + name + "\nТип по сигнатуре: " + signature
-                + "\nСтатус: " + status + "\nSHA-256: " + hash
-                + "\n\nЭто не антивирусная проверка: отсутствие предупреждения не означает, что файл безопасен. Не открывай неизвестные вложения.");
+        return -1;
+    }
+
+    private String detectSignature(byte[] bytes, int count) {
+        if (count >= 2 && bytes[0] == 'M' && bytes[1] == 'Z') return "Windows PE / DOS executable";
+        if (count >= 4 && bytes[0] == 0x7f && bytes[1] == 'E' && bytes[2] == 'L' && bytes[3] == 'F') return "ELF executable";
+        if (count >= 4 && bytes[0] == 'P' && bytes[1] == 'K') return "ZIP / APK / Office container";
+        if (count >= 4 && bytes[0] == (byte) 0x89 && bytes[1] == 'P' && bytes[2] == 'N' && bytes[3] == 'G') return "PNG image";
+        if (count >= 3 && bytes[0] == (byte) 0xff && bytes[1] == (byte) 0xd8 && bytes[2] == (byte) 0xff) return "JPEG image";
+        if (count >= 5 && bytes[0] == '%' && bytes[1] == 'P' && bytes[2] == 'D' && bytes[3] == 'F') return "PDF document";
+        return "неизвестная / текстовая сигнатура";
+    }
+
+    private String formatSize(long bytes) {
+        if (bytes < 1024) return bytes + " Б";
+        if (bytes < 1024 * 1024) return String.format(Locale.getDefault(), "%.1f КБ", bytes / 1024.0);
+        return String.format(Locale.getDefault(), "%.1f МБ", bytes / (1024.0 * 1024.0));
     }
 
     private String getFileName(Uri uri) {

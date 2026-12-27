@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="AppName">텔레그램</string>
-    <string name="AppNameBeta">텔레그램</string>
+    <string name="AppName">ZenGram</string>
+    <string name="AppNameBeta">ZenGram</string>
     <string name="LanguageName">한국어</string>
     <string name="English">영어</string>
     <string name="LanguageNameInEnglish">한국어</string>
@@ -186,15 +186,15 @@
     <string name="NotificationGroupKickMember">%1$s 님이 %3$s 님을 %2$s 그룹에서 추방했습니다</string>
     <string name="NotificationGroupKickYou">%1$s 님이 나를 %2$s 그룹에서 추방했습니다</string>
     <string name="NotificationGroupLeftMember">%1$s 님이 %2$s 그룹에서 나갔습니다</string>
-    <string name="NotificationContactJoined">%1$s 님이 텔레그램에 가입했습니다!</string>
+    <string name="NotificationContactJoined">%1$s 님이 ZenGram에 가입했습니다!</string>
     <string name="NotificationUnrecognizedDevice">%1$s 님,\n%2$s에 새로운 기기가 회원님의 계정에 로그인한 것을 감지했습니다.\n\n기기: %3$s\n위치: %4$s\n\n본인이 아니라면  설정 &gt; 기기에서  해당 세션을 종료하실 수 있습니다.\n\n누군가가 회원님의 뜻과 달리 계정에 접속했다고 생각하시면, 설정에서 2단계 인증을 활성화하실 수 있습니다.\n\n감사합니다.\n텔레그램 팀</string>
     <string name="NotificationContactNewPhoto">%1$s 님이 프로필 사진을 업데이트했습니다</string>
     <string name="NotificationInvitedToGroupByLink">초대 링크를 통해 %1$s 님이 %2$s 그룹에 들어왔습니다.</string>
     <string name="NotificationGroupFew">%1$s 님이 %2$s 그룹에 %3$s을(를) 보냈습니다</string>
     <string name="NotificationGroupAlbum">%1$s 님이 사진첩을 %2$s 그룹에 보냈습니다</string>
     <string name="NotificationGroupForwardedFew">%1$s 님이 %2$s 그룹에 %3$s을(를) 전달했습니다</string>
-    <string name="NotificationHiddenName">텔레그램</string>
-    <string name="NotificationHiddenChatName">텔레그램</string>
+    <string name="NotificationHiddenName">ZenGram</string>
+    <string name="NotificationHiddenChatName">ZenGram</string>
     <string name="NotificationHiddenChatUserName">사용자</string>
     <string name="NotificationHiddenMessage">새로운 메시지</string>
     <string name="Reply">답장</string>
@@ -258,13 +258,13 @@
     <string name="NotificationActionPinnedGeoLiveUser">%1$s님이 실시간 위치를 고정했습니다</string>
     <string name="NotificationActionPinnedGifUser">%1$s님이 GIF를 고정했습니다</string>
     <string name="NotificationActionPinnedMusicUser">%1$s님이 오디오 파일을 고정했습니다</string>
-    <string name="SecretChatName">텔레그램</string>
+    <string name="SecretChatName">ZenGram</string>
     <!--contacts view-->
     <string name="SelectContact">연락처 선택</string>
     <string name="ShareContactTitle">연락처 공유</string>
     <string name="AddContactPhonebookTitle">연락처 추가</string>
     <string name="NoContacts">연락처 없음</string>
-    <string name="InviteText2">안녕하세요, 전 텔레그램이라는 메신저를 사용하고 있어요. 함께 사용해요! 여기서 다운로드하실 수 있어요.  %1$s</string>
+    <string name="InviteText2">안녕하세요, 전 ZenGram이라는 메신저를 사용하고 있어요. 함께 사용해요! 여기서 다운로드하실 수 있어요.  %1$s</string>
     <string name="TodayAt">오늘</string>
     <string name="YesterdayAt">어제</string>
     <string name="TodayAtFormatted">%1$s</string>
@@ -285,8 +285,8 @@
     <string name="WithinAMonth">한 달 이내 마지막으로 접속함</string>
     <string name="ALongTimeAgo">마지막으로 접속한 지 오래됨</string>
     <string name="NewMessageTitle">메시지 보내기</string>
-    <string name="InviteFriendsHelp">텔레그램 초대장을 보낼 연락처를 선택하세요</string>
-    <string name="InviteToTelegram">텔레그램으로 초대</string>
+    <string name="InviteFriendsHelp">ZenGram 초대장을 보낼 연락처를 선택하세요</string>
+    <string name="InviteToTelegram">ZenGram으로 초대</string>
     <string name="ShareTelegram">텔레그램 공유하기...</string>
     <string name="UpdateContactsTitle">연락처를 업데이트할까요?</string>
     <string name="UpdateContactsMessage">텔레그램이 아직 동기화되지 않은 여러 연락처를 찾아냈습니다. 연락처를 동기화하시겠습니까? 본인의 기기, SIM 카드와 Google 계정을 사용하는 중이라면 \'확인\'을 누르십시오.</string>
@@ -337,7 +337,7 @@
     <string name="NotificationsAndSounds">알림 및 소리</string>
     <string name="CustomNotifications">맞춤 알림</string>
     <string name="ProfilePopupNotification">팝업 알림</string>
-    <string name="ProfilePopupNotificationInfo">텔레그램이 꺼져 있을 때 이 연락처에서 보낸 새로운 메시지가 화면에 나타납니다.</string>
+    <string name="ProfilePopupNotificationInfo">ZenGram이 꺼져 있을 때 이 연락처에서 보낸 새로운 메시지가 화면에 나타납니다.</string>
     <string name="NotificationsLed">빛</string>
     <string name="NotificationsLedColor">색상</string>
     <string name="ColorBlue">파란색</string>
@@ -419,7 +419,7 @@
     <string name="MessagesSettings">메시지</string>
     <string name="SendByEnter">엔터로 보내기</string>
     <string name="Events">이벤트</string>
-    <string name="ContactJoined">친구의 텔레그램 가입</string>
+    <string name="ContactJoined">친구의 ZenGram 가입</string>
     <string name="PinnedMessages">메시지 고정</string>
     <string name="TranslateMessages">메시지 번역</string>
     <string name="ShowTranslateButton">번역 버튼 보기</string>
@@ -589,7 +589,7 @@
     <string name="DirectShareInfo">안드로이드 공유 메뉴에 최근 대화방을 표시합니다</string>
     <string name="Emoji">이모지</string>
     <string name="LargeEmoji">큰 이모지</string>
-    <string name="TelegramVersion">Android용 텔레그램 %1$s</string>
+    <string name="TelegramVersion">Android용 ZenGram %1$s</string>
     <string name="DebugMenu">디버그 메뉴</string>
     <string name="DebugMenuLongPress">디버그 메뉴로 이동하려면 길게 눌러주세요</string>
     <string name="DebugSendLogs">로그 보내기</string>
@@ -722,7 +722,7 @@
     <string name="AuthAnotherClientUrl">이 코드는 누군가가 회원님의 텔레그램 계정에 로그인할 수 있도록 하는 데 사용될 수 있습니다.\n\n텔레그램 로그인을 인증하려면, 설정 &gt; 기기 &gt; QR 코드 스캔으로 이동하여 코드를 스캔해 주세요.</string>
     <string name="QRCodePermissionNoCameraWithHint">**텔레그램**이 QR 코드를 스캔하려면 카메라 접근권한이 필요합니다. 설정을 탭하고 -&gt; 권한으로 이동 하신 후, **카메라**를 활성화해주세요.</string>
     <string name="SetProfilePhoto">프로필 사진 설정</string>
-    <string name="AppUpdate">텔레그램 업데이트</string>
+    <string name="AppUpdate">ZenGram 업데이트</string>
     <string name="AppUpdateVersionAndSize">버전  %1$s • %2$s</string>
     <string name="AppUpdateDownloading">%1$d%% 다운로드 중...</string>
     <string name="AppUpdateNow">지금 업데이트 하세요</string>
@@ -926,8 +926,8 @@
     <string name="DeleteAll">모두 삭제</string>
     <string name="StopLoadingTitle">로딩을 중단할까요?</string>
     <string name="StopLoading">불러오기를 중단할까요?</string>
-    <string name="UpdateTelegram">텔레그램을 업데이트하세요</string>
-    <string name="UpdateAppAlert">죄송합니다. 텔레그램 앱이 최신 버전이 아니기에 이 요청을 받을 수 없습니다. 텔레그램을 업데이트해 주세요.</string>
+    <string name="UpdateTelegram">ZenGram을 업데이트하세요</string>
+    <string name="UpdateAppAlert">죄송합니다. ZenGram 앱이 최신 버전이 아니기에 이 요청을 받을 수 없습니다. ZenGram을 업데이트해 주세요.</string>
     <string name="InvalidPhoneNumber">전화번호가 잘못되었습니다. 번호를 확인하여 다시 시도해 주세요.</string>
     <string name="PleaseLoginPassport">텔레그램 패스포트를 사용하려면 텔레그램 계정에 로그인해 주세요.</string>
     <string name="BannedPhoneNumber">차단된 전화번호입니다.</string>
@@ -951,7 +951,7 @@
     <string name="NoPlayerInstalled">동영상 재생기가 없습니다. 계속하려면 앱을 설치하세요.</string>
     <string name="NoMailInstalled">발생한 문제를 자세히 적어 reports@stel.com으로 이메일을 보내 주세요.</string>
     <string name="NoHandleAppInstalled">\'%1$s\' 파일 유형을 처리할 수 있는 응용 프로그램이 없습니다. 계속하려면 프로그램을 설치해 주세요</string>
-    <string name="InviteUser">지인분이 아직 텔레그램을 설치하지 않았습니다. 초대장을 보낼까요?</string>
+    <string name="InviteUser">지인분이 아직 ZenGram을 설치하지 않았습니다. 초대장을 보낼까요?</string>
     <string name="AreYouSure">확실하십니까?</string>
     <string name="AddToTheGroupAlertTitle">봇 추가</string>
     <string name="AddToTheGroupAlertText">**%1$s** 님을 **%2$s** 그룹에 추가하시겠습니까?</string>
@@ -965,7 +965,7 @@
     <string name="SendMessagesToText">**%1$s** 님에게 이 메시지를 보내시겠습니까?</string>
     <string name="SendGameToText">**%1$s** 님에게 이 게임을 공유하시겠습니까?</string>
     <string name="SendContactToText">**%1$s** 님에게 이 연락처를 보내시겠습니까?</string>
-    <string name="AreYouSureLogout">정말 로그아웃하시겠습니까?\n\n로그아웃시, 모든 비밀 대화가 사라지게 됩니다.\n\n회원님의 모든 기기에서 동시에, 하나의 앱에서 여러개의 텔레그램 계정을 사용할 수 있습니다.</string>
+    <string name="AreYouSureLogout">정말 로그아웃하시겠습니까?\n\n로그아웃시, 모든 비밀 대화가 사라지게 됩니다.\n\n회원님의 모든 기기에서 동시에, 하나의 앱에서 여러개의 ZenGram 계정을 사용할 수 있습니다.</string>
     <string name="DeleteFewChatsTitle">%1$s 삭제</string>
     <string name="ClearFewChatsTitle">%1$s 비우기</string>
     <string name="ClearCacheFewChatsTitle">%1$s에서 캐시 비우기</string>

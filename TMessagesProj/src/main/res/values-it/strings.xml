@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="AppName">Telegram</string>
-    <string name="AppNameBeta">Telegram Beta</string>
+    <string name="AppName">ZenGram</string>
+    <string name="AppNameBeta">ZenGram</string>
     <string name="LanguageName">Italiano</string>
     <string name="English">Inglese</string>
     <string name="LanguageNameInEnglish">Italian</string>
@@ -209,15 +209,15 @@
     <string name="NotificationGroupKickMember">%1$s ha rimosso %3$s dal gruppo %2$s</string>
     <string name="NotificationGroupKickYou">%1$s ti ha rimosso dal gruppo %2$s</string>
     <string name="NotificationGroupLeftMember">%1$s ha lasciato il gruppo %2$s</string>
-    <string name="NotificationContactJoined">%1$s è ora su Telegram!</string>
+    <string name="NotificationContactJoined">%1$s è ora su ZenGram!</string>
     <string name="NotificationUnrecognizedDevice">%1$s,\nAbbiamo rilevato un accesso al tuo account da un nuovo dispositivo il %2$s\n\nDispositivo: %3$s\nPosizione: %4$s\n\nSe non sei stato tu, puoi andare in Impostazioni &gt; Dispositivi e terminare quella sessione.\n\nSe pensi che qualcuno si sia collegato al tuo account contro il tuo volere, puoi attivare la Verifica in due passaggi nelle impostazioni di Privacy e sicurezza.\n\nCordiali saluti,\nil team di Telegram</string>
     <string name="NotificationContactNewPhoto">%1$s ha aggiornato la foto del profilo</string>
     <string name="NotificationInvitedToGroupByLink">%1$s si è unito al gruppo %2$s tramite il link d\'invito</string>
     <string name="NotificationGroupFew">%1$s ha inviato %3$s nel gruppo %2$s</string>
     <string name="NotificationGroupAlbum">%1$s ha inviato un album nel gruppo %2$s</string>
     <string name="NotificationGroupForwardedFew">%1$s ha inoltrato %3$s nel gruppo %2$s</string>
-    <string name="NotificationHiddenName">Telegram</string>
-    <string name="NotificationHiddenChatName">Telegram</string>
+    <string name="NotificationHiddenName">ZenGram</string>
+    <string name="NotificationHiddenChatName">ZenGram</string>
     <string name="NotificationHiddenChatUserName">Utente</string>
     <string name="NotificationHiddenMessage">Nuovo messaggio</string>
     <string name="Reply">Rispondi</string>
@@ -281,7 +281,7 @@
     <string name="NotificationActionPinnedGeoLiveUser">%1$s ha fissato una posizione in tempo reale</string>
     <string name="NotificationActionPinnedGifUser">%1$s ha fissato una GIF</string>
     <string name="NotificationActionPinnedMusicUser">%1$s ha fissato un file audio</string>
-    <string name="SecretChatName">Telegram</string>
+    <string name="SecretChatName">ZenGram</string>
     <!--usernames-->
     <string name="Username">Username</string>
     <string name="UsernameAlso">e %1$s</string>
@@ -336,7 +336,7 @@
     <string name="NotificationsAndSounds">Notifiche e suoni</string>
     <string name="CustomNotifications">Notifiche personalizzate</string>
     <string name="ProfilePopupNotification">Notifiche popup</string>
-    <string name="ProfilePopupNotificationInfo">I nuovi messaggi da questo contatto appariranno sul tuo schermo quando non stai usando Telegram.</string>
+    <string name="ProfilePopupNotificationInfo">I nuovi messaggi da questo contatto appariranno sul tuo schermo quando non stai usando ZenGram.</string>
     <string name="NotificationsLed">Luce</string>
     <string name="NotificationsLedColor">Colore</string>
     <string name="ColorBlue">Blu</string>
@@ -418,7 +418,7 @@
     <string name="MessagesSettings">Messaggi</string>
     <string name="SendByEnter">Invia con tasto Invio</string>
     <string name="Events">Eventi</string>
-    <string name="ContactJoined">Un contatto è ora su Telegram</string>
+    <string name="ContactJoined">Un contatto è ora su ZenGram</string>
     <string name="PinnedMessages">Messaggi fissati</string>
     <string name="TranslateMessages">Traduci i messaggi</string>
     <string name="ShowTranslateButton">Mostra pulsante Traduci</string>
@@ -588,7 +588,7 @@
     <string name="DirectShareInfo">Mostra le chat recenti nel menu di condivisione</string>
     <string name="Emoji">Emoji</string>
     <string name="LargeEmoji">Emoji grandi</string>
-    <string name="TelegramVersion">Telegram per Android %1$s</string>
+    <string name="TelegramVersion">ZenGram %1$s</string>
     <string name="DebugMenu">Menu debug</string>
     <string name="DebugMenuLongPress">Tieni premuto di nuovo per il menu di debug</string>
     <string name="DebugSendLogs">Invia i log</string>
@@ -721,7 +721,7 @@
     <string name="AuthAnotherClientUrl">Questo codice può essere usato per consentire a qualcuno di accedere al tuo account Telegram.\n\nPer confermare l\'accesso a Telegram, vai in Impostazioni &gt; Dispositivi &gt; Scansiona QR e scansiona il codice.</string>
     <string name="QRCodePermissionNoCameraWithHint">**Telegram** deve accedere alla tua fotocamera per poter scansionare i codici QR. Tocca Impostazioni &gt; Permessi, e attiva **Fotocamera**.</string>
     <string name="SetProfilePhoto">Imposta foto del profilo</string>
-    <string name="AppUpdate">Aggiorna Telegram</string>
+    <string name="AppUpdate">Aggiorna ZenGram</string>
     <string name="AppUpdateVersionAndSize">Versione %1$s • %2$s</string>
     <string name="AppUpdateDownloading">Download... %1$d%%</string>
     <string name="AppUpdateNow">Aggiorna ora</string>
@@ -1291,7 +1291,7 @@
     <string name="ActionBotDocumentRentalAgreement">Contratto di locazione</string>
     <string name="ActionBotDocumentPhone">Numero di telefono</string>
     <string name="ActionBotDocumentEmail">Indirizzo email</string>
-    <string name="UnsupportedMedia2">Questo messaggio non è supportato dalla tua versione di Telegram. Per favore, aggiorna all\'ultima versione.</string>
+    <string name="UnsupportedMedia2">Questo messaggio non è supportato dalla tua versione di ZenGram. Per favore, aggiorna all\'ultima versione.</string>
     <string name="YourVersionIsLatest">La tua versione è aggiornata.</string>
     <string name="AttachPhoto">Foto</string>
     <string name="AttachVideo">Video</string>
@@ -1325,8 +1325,8 @@
     <string name="DeleteAll">Elimina tutto</string>
     <string name="StopLoadingTitle">Interrompere il caricamento?</string>
     <string name="StopLoading">Vuoi terminare il caricamento?</string>
-    <string name="UpdateTelegram">Aggiorna Telegram</string>
-    <string name="UpdateAppAlert">Spiacenti, la tua app Telegram è obsoleta e non può gestire la richiesta. Per favore aggiorna Telegram.</string>
+    <string name="UpdateTelegram">Aggiorna ZenGram</string>
+    <string name="UpdateAppAlert">Spiacenti, la tua app ZenGram è obsoleta e non può gestire la richiesta. Per favore aggiorna ZenGram.</string>
     <string name="InvalidPhoneNumber">Numero di telefono non valido. Per favore controlla il numero e riprova.</string>
     <string name="PleaseLoginPassport">Per favore accedi al tuo account Telegram per usare Telegram Passport.</string>
     <string name="BannedPhoneNumber">Questo numero è bloccato.</string>
@@ -1350,7 +1350,7 @@
     <string name="NoPlayerInstalled">Non hai un lettore video, per favore installane uno per continuare</string>
     <string name="NoMailInstalled">Per favore invia un\'email descrivendo il problema a reports@stel.com</string>
     <string name="NoHandleAppInstalled">Non hai applicazioni che possono gestire il tipo di file \"%1$s\": installane una per proseguire</string>
-    <string name="InviteUser">Questo utente non ha ancora Telegram, vuoi invitarlo?</string>
+    <string name="InviteUser">Questo utente non ha ancora ZenGram, vuoi invitarlo?</string>
     <string name="AreYouSure">Vuoi procedere?</string>
     <string name="AddToTheGroupAlertTitle">Aggiungi bot</string>
     <string name="AddToTheGroupAlertText">Vuoi aggiungere **%1$s** al gruppo **%2$s**?</string>
@@ -1366,7 +1366,7 @@
     <string name="SendMessagesToText">Vuoi inviare questo messaggio a **%1$s**?</string>
     <string name="SendGameToText">Vuoi condividere questo gioco con **%1$s**?</string>
     <string name="SendContactToText">Vuoi inviare questo contatto a **%1$s**?</string>
-    <string name="AreYouSureLogout">Vuoi davvero uscire?\n\nQuesto eliminerà tutte le tue chat segrete.\n\nPuoi usare Telegram su tutti i tuoi dispositivi contemporaneamente e usare diversi account sulla stessa app.</string>
+    <string name="AreYouSureLogout">Vuoi davvero uscire?\n\nQuesto eliminerà tutte le tue chat segrete.\n\nPuoi usare ZenGram su tutti i tuoi dispositivi contemporaneamente e usare diversi account sulla stessa app.</string>
     <string name="DeleteFewChatsTitle">Elimina %1$s</string>
     <string name="ClearFewChatsTitle">Cancella %1$s</string>
     <string name="ClearCacheFewChatsTitle">Cancella la cache per %1$s</string>

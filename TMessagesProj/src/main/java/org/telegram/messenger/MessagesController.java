@@ -8640,6 +8640,28 @@ public class MessagesController extends BaseController implements NotificationCe
         });
     }
 
+    public void refreshZenGramOnlineStatus() {
+        if (!getUserConfig().isClientActivated()) {
+            return;
+        }
+        if (statusRequest != 0) {
+            getConnectionsManager().cancelRequest(statusRequest, true);
+        }
+        SharedPreferences preferences = ApplicationLoader.applicationContext
+                .getSharedPreferences("zengram_settings", Context.MODE_PRIVATE);
+        TL_account.updateStatus request = new TL_account.updateStatus();
+        request.offline = preferences.getBoolean("ghost_online", false);
+        statusSettingState = 1;
+        statusRequest = getConnectionsManager().sendRequest(request, (response, error) -> {
+            if (error == null) {
+                lastStatusUpdateTime = System.currentTimeMillis();
+                offlineSent = false;
+            }
+            statusSettingState = 0;
+            statusRequest = 0;
+        });
+    }
+
     public void updateTimerProc() {
         long currentTime = System.currentTimeMillis();
 
@@ -8650,6 +8672,8 @@ public class MessagesController extends BaseController implements NotificationCe
         if (getUserConfig().isClientActivated()) {
             if (!ignoreSetOnline && getConnectionsManager().getPauseTime() == 0 && ApplicationLoader.isScreenOn && !ApplicationLoader.mainInterfacePausedStageQueue) {
                 if (ApplicationLoader.mainInterfacePausedStageQueueTime != 0 && Math.abs(ApplicationLoader.mainInterfacePausedStageQueueTime - System.currentTimeMillis()) > 1000) {
+                    SharedPreferences zenGramPreferences = ApplicationLoader.applicationContext
+                            .getSharedPreferences("zengram_settings", Context.MODE_PRIVATE);
                     if (statusSettingState != 1 && (lastStatusUpdateTime == 0 || Math.abs(System.currentTimeMillis() - lastStatusUpdateTime) >= 55000 || offlineSent)) {
                         statusSettingState = 1;
 
@@ -8658,7 +8682,8 @@ public class MessagesController extends BaseController implements NotificationCe
                         }
 
                         TL_account.updateStatus req = new TL_account.updateStatus();
-                        req.offline = false;
+                        // Honor the local Ghost switch from the account status timer.
+                        req.offline = zenGramPreferences.getBoolean("ghost_online", false);
                         statusRequest = getConnectionsManager().sendRequest(req, (response, error) -> {
                             if (error == null) {
                                 lastStatusUpdateTime = System.currentTimeMillis();
@@ -9524,9 +9549,14 @@ public class MessagesController extends BaseController implements NotificationCe
         }
         SharedPreferences zenGramPreferences = ApplicationLoader.applicationContext
                 .getSharedPreferences("zengram_settings", Context.MODE_PRIVATE);
-        if (zenGramPreferences.getBoolean("ghost_enabled", false)
-                && zenGramPreferences.getBoolean("ghost_typing", false)) {
-            return false;
+        {
+            boolean blockTyping = zenGramPreferences.getBoolean("ghost_typing", false)
+                    && (action == 0 || action == 1 || action == 2 || action == 7);
+            boolean blockUpload = zenGramPreferences.getBoolean("ghost_upload", false)
+                    && (action == 3 || action == 4 || action == 5 || action == 8 || action == 9);
+            if (blockTyping || blockUpload) {
+                return false;
+            }
         }
         final long selfId = UserConfig.getInstance(UserConfig.selectedAccount).getClientUserId();
         if (dialogId == selfId) {
@@ -12568,6 +12598,12 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void markMessageContentAsRead(MessageObject messageObject) {
+        SharedPreferences zenGramPreferences = ApplicationLoader.applicationContext
+                .getSharedPreferences("zengram_settings", Context.MODE_PRIVATE);
+        if (zenGramPreferences.getBoolean("ghost_read", false)) {
+            // Keep the message in local history, but do not send Telegram's content-read request.
+            return;
+        }
         if (messageObject.scheduled) {
             return;
         }
@@ -12606,6 +12642,12 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void markMentionMessageAsRead(int mid, long channelId, long did) {
+        SharedPreferences zenGramPreferences = ApplicationLoader.applicationContext
+                .getSharedPreferences("zengram_settings", Context.MODE_PRIVATE);
+        if (zenGramPreferences.getBoolean("ghost_read", false)) {
+            // Do not send a mention-content read packet while Ghost Mode is active.
+            return;
+        }
         getMessagesStorage().markMentionMessageAsRead(-channelId, mid, did);
         if (channelId != 0) {
             TLRPC.TL_channels_readMessageContents req = new TLRPC.TL_channels_readMessageContents();
@@ -12734,8 +12776,7 @@ public class MessagesController extends BaseController implements NotificationCe
         if (!DialogObject.isEncryptedDialog(task.dialogId)) {
             SharedPreferences zenGramPreferences = ApplicationLoader.applicationContext
                     .getSharedPreferences("zengram_settings", Context.MODE_PRIVATE);
-            if (zenGramPreferences.getBoolean("ghost_enabled", false)
-                    && zenGramPreferences.getBoolean("ghost_read", false)) {
+            if (zenGramPreferences.getBoolean("ghost_read", false)) {
                 return;
             }
         }
@@ -19519,6 +19560,63 @@ public class MessagesController extends BaseController implements NotificationCe
             for (int a = 0, size = deletedMessages.size(); a < size; a++) {
                 long key = deletedMessages.keyAt(a);
                 ArrayList<Integer> arrayList = deletedMessages.valueAt(a);
+                // Archive from the in-memory message objects first. They can still be
+                // available when a just-received message has not reached SQLite yet.
+                // Then use SQLite as a fallback for messages that are not in memory.
+                try {
+                    ArrayList<Long> archiveDialogIds = key == 0
+                            ? getMessagesStorage().getDialogIdsToUpdate(key, arrayList)
+                            : new ArrayList<>();
+                    if (archiveDialogIds == null) {
+                        archiveDialogIds = new ArrayList<>();
+                    }
+                    if (key != 0 && !archiveDialogIds.contains(key)) {
+                        archiveDialogIds.add(key);
+                    }
+                    if (key == 0) {
+                        for (int messageId : arrayList) {
+                            MessageObject cached = dialogMessagesByIds.get(messageId);
+                            if (cached != null && cached.messageOwner != null) {
+                                long cachedDialogId = cached.getDialogId();
+                                if (cachedDialogId != 0) {
+                                    ZenGramMessageArchive.save(cachedDialogId, cached.messageOwner);
+                                    ZenGramMessageArchive.saveCached(cachedDialogId, messageId);
+                                    if (!archiveDialogIds.contains(cachedDialogId)) {
+                                        archiveDialogIds.add(cachedDialogId);
+                                    }
+                                }
+                            }
+                            for (long cachedDialogId : archiveDialogIds) {
+                                ZenGramMessageArchive.saveCached(cachedDialogId, messageId);
+                            }
+                            if (archiveDialogIds.isEmpty()) {
+                                ZenGramMessageArchive.saveCachedAny(messageId);
+                            }
+                        }
+                    } else {
+                        ArrayList<MessageObject> cachedMessages = dialogMessage.get(key);
+                        if (cachedMessages != null) {
+                            for (MessageObject cached : cachedMessages) {
+                                if (cached != null && cached.messageOwner != null && arrayList.contains(cached.getId())) {
+                                    ZenGramMessageArchive.save(key, cached.messageOwner);
+                                }
+                            }
+                        }
+                        for (int messageId : arrayList) {
+                            ZenGramMessageArchive.saveCached(key, messageId);
+                        }
+                    }
+                    for (long archiveDialogId : archiveDialogIds) {
+                        for (int messageId : arrayList) {
+                            TLRPC.Message archivedMessage = getMessagesStorage().getMessage(archiveDialogId, messageId);
+                            if (archivedMessage != null) {
+                                ZenGramMessageArchive.save(archiveDialogId, archivedMessage);
+                            }
+                        }
+                    }
+                } catch (Exception archiveError) {
+                    FileLog.e("ZenGram: could not archive deleted messages", archiveError);
+                }
                 getMessagesStorage().getStorageQueue().postRunnable(() -> {
                     ArrayList<Long> dialogIds = getMessagesStorage().markMessagesAsDeleted(key, arrayList, false, true, 0, 0);
                     getMessagesStorage().updateDialogsWithDeletedMessages(key, -key, arrayList, dialogIds);
@@ -20160,6 +20258,11 @@ public class MessagesController extends BaseController implements NotificationCe
     public boolean updateInterfaceWithMessages(long dialogId, ArrayList<MessageObject> messages, int mode) {
         if (messages == null || messages.isEmpty()) {
             return false;
+        }
+        // Keep a local snapshot before Telegram processes a later delete update.
+        // This also covers messages which are no longer present in SQLite by then.
+        if (mode == ChatActivity.MODE_DEFAULT) {
+            ZenGramMessageArchive.cacheMessages(dialogId, messages);
         }
         final boolean scheduled = mode == ChatActivity.MODE_SCHEDULED;
         final boolean quickReplies = mode == ChatActivity.MODE_QUICK_REPLIES;

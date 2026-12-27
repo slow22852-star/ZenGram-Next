@@ -33220,6 +33220,24 @@ public class ChatActivity extends BaseFragment implements
                     popupLayout.addView(new ActionBarPopupWindow.GapView(contentView.getContext(), themeDelegate), LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 8));
                 }
 
+                if (message != null && message.getDocument() != null && currentEncryptedChat == null) {
+                    ActionBarMenuSubItem scanItem = new ActionBarMenuSubItem(getParentActivity(), true, false, themeDelegate);
+                    scanItem.setMinimumWidth(AndroidUtilities.dp(200));
+                    scanItem.setTextAndIcon("Проверить файл · ZenGram Security", R.drawable.msg_info);
+                    popupLayout.addView(scanItem);
+                    scanItem.setOnClickListener(v1 -> {
+                        File scanFile = FileLoader.getInstance(currentAccount).getPathToAttach(message.getDocument(), null, false, true);
+                        if ((scanFile == null || !scanFile.exists()) && message.messageOwner != null
+                                && !TextUtils.isEmpty(message.messageOwner.attachPath)) {
+                            scanFile = new File(message.messageOwner.attachPath);
+                        }
+                        closeMenu(true);
+                        org.telegram.ui.Components.ZenGramFileScanDialog.show(getParentActivity(), scanFile);
+                    });
+                    popupLayout.addView(new ActionBarPopupWindow.GapView(contentView.getContext(), themeDelegate),
+                            LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 8));
+                }
+
                 if (showMessageAuthor) {
                     final MessageAuthorView messageAuthorView = new MessageAuthorView(contentView.getContext(), currentAccount, message, currentChat) {
                         @Override
