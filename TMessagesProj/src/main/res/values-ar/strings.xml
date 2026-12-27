@@ -173,7 +173,7 @@
     <string name="NotificationGroupKickMember">%1$s أزال %3$s من المجموعة %2$s</string>
     <string name="NotificationGroupKickYou">أزالك %1$s من مجموعة %2$s</string>
     <string name="NotificationGroupLeftMember">غادر %1$s مجموعة %2$s</string>
-    <string name="NotificationContactJoined">انضم %1$s لتيليجرام!</string>
+    <string name="NotificationContactJoined">انضم %1$s لZenGram!</string>
     <string name="NotificationUnrecognizedDevice">%1$s،\nلاحظنا تسجيل دخول إلى حسابك من جهاز جديد في: %2$s\n\nالجهاز: %3$s\nالموقع: %4$s\n\nإن لم يكن أنت من قام بتسجيل الدخول؛ فيمكنك الذهاب إلى الإعدادات &gt; الأجهزة وإنهاء تلك الجلسة.\n\nإن كنت تعتقد أن شخصًا ما قام بتسجيل الدخول دون إذنك؛ فيمكنك تفعيل التحقق بخطوتين في إعدادات الخصوصية والأمان.\n\nتحياتنا،\nفريق تيليجرام</string>
     <string name="NotificationContactNewPhoto">حدّثَ %1$s صورته الشخصية</string>
     <string name="NotificationInvitedToGroupByLink">%1$s انضم للمجموعة %2$s عبر رابط دعوة</string>
@@ -300,7 +300,7 @@
     <string name="NotificationsAndSounds">الإشعارات والأصوات</string>
     <string name="CustomNotifications">الإشعارات المخصصة</string>
     <string name="ProfilePopupNotification">الإشعارات المنبثقة</string>
-    <string name="ProfilePopupNotificationInfo">ستظهر الرسائل الجديدة من هذا المستخدم على الشاشة حتى لو كنت خارج تطبيق تيليجرام.</string>
+    <string name="ProfilePopupNotificationInfo">ستظهر الرسائل الجديدة من هذا المستخدم على الشاشة حتى لو كنت خارج تطبيق ZenGram.</string>
     <string name="NotificationsLed">الضوء</string>
     <string name="NotificationsLedColor">اللون</string>
     <string name="ColorBlue">أزرق</string>
@@ -382,7 +382,7 @@
     <string name="MessagesSettings">الرسائل</string>
     <string name="SendByEnter">إرسال بمفتاح الإدخال</string>
     <string name="Events">الأحداث</string>
-    <string name="ContactJoined">انضمام جهة اتصال لتيليجرام</string>
+    <string name="ContactJoined">انضمام جهة اتصال لZenGram</string>
     <string name="PinnedMessages">الرسائل المثبتة</string>
     <string name="TranslateMessages">ترجمة الرسائل</string>
     <string name="ShowTranslateButton">إظهار زر الترجمة</string>
@@ -1003,7 +1003,7 @@
     <string name="ActionBotDocumentRentalAgreement">عقد الإيجار</string>
     <string name="ActionBotDocumentPhone">رقم الهاتف</string>
     <string name="ActionBotDocumentEmail">عنوان البريد الإلكتروني</string>
-    <string name="UnsupportedMedia2">نسختك الحالية من تيليجرام لا تدعم هذه الرسالة. يرجى تحديث التطبيق إلى أحدث نسخة.</string>
+    <string name="UnsupportedMedia2">نسختك الحالية من ZenGram لا تدعم هذه الرسالة. يرجى تحديث التطبيق إلى أحدث نسخة.</string>
     <string name="YourVersionIsLatest">نسختك محدثة.</string>
     <string name="AttachPhoto">صورة</string>
     <string name="AttachVideo">مقطع مرئي</string>
@@ -1038,7 +1038,7 @@
     <string name="StopLoadingTitle">إيقاف التحميل؟</string>
     <string name="StopLoading">هل تريدون إلغاء التحميل؟</string>
     <string name="UpdateTelegram">تحديث ZenGram</string>
-    <string name="UpdateAppAlert">عذرًا، تطبيق تيليجرام الذي تملكه قديم ولا يمكنه التعامل مع هذا الطلب، يرجى القيام بتحديثه.</string>
+    <string name="UpdateAppAlert">عذرًا، تطبيق ZenGram الذي تملكه قديم ولا يمكنه التعامل مع هذا الطلب، يرجى القيام بتحديثه.</string>
     <string name="InvalidPhoneNumber">رقم هاتف غير صالح، يرجى التحقق من الرقم والمحاولة مرة أخرى.</string>
     <string name="PleaseLoginPassport">يرجى تسجيل الدخول إلى حسابك في تيليجرام لتتمكن من استخدام جواز تيليجرام.</string>
     <string name="BannedPhoneNumber">"هذا الرقم محظور "</string>
@@ -1062,7 +1062,7 @@
     <string name="NoPlayerInstalled">لا تملك أي مشغل للمقاطع المرئية على جهازك، يرجى تنزيل واحد للمتابعة</string>
     <string name="NoMailInstalled">يرجى إرسال بريد إلكتروني على reports@stel.com لإخبارنا بمشكلتك.</string>
     <string name="NoHandleAppInstalled">لا تملك تطبيقًا يمكنه فتح صيغة الملفات \'%1$s\'، يرجى تنزيل تطبيق مناسب للاستمرار</string>
-    <string name="InviteUser">هذا المستخدم ليس لديه تيليجرام بعد، هل تريد دعوته؟</string>
+    <string name="InviteUser">هذا المستخدم ليس لديه ZenGram بعد، هل تريد دعوته؟</string>
     <string name="AreYouSure">هل أنت متأكد؟</string>
     <string name="AddToTheGroupAlertTitle">إضافة البوت</string>
     <string name="AddToTheGroupAlertText">هل ترغب في إضافة **%1$s** لمجموعة **%2$s**؟</string>
@@ -1083,7 +1083,7 @@
     <string name="SendMessagesToText">هل ترغب في إرسال هذه الرسالة إلى **%1$s**؟</string>
     <string name="SendGameToText">هل ترغب في إرسال هذه اللعبة إلى **%1$s**؟</string>
     <string name="SendContactToText">هل ترغب في إرسال جهة الاتصال هذه إلى **%1$s**؟</string>
-    <string name="AreYouSureLogout">هل تريدون فعلًا تسجيل الخروج؟\n\nسيؤدي هذا إلى حذف كل محادثاتك السرية.\n\nيمكنك استخدام تيليجرام على كل أجهزتك في الوقت نفسه واستخدام عدة حسابات على نفس التطبيق.</string>
+    <string name="AreYouSureLogout">هل تريدون فعلًا تسجيل الخروج؟\n\nسيؤدي هذا إلى حذف كل محادثاتك السرية.\n\nيمكنك استخدام ZenGram على كل أجهزتك في الوقت نفسه واستخدام عدة حسابات على نفس التطبيق.</string>
     <string name="DeleteFewChatsTitle">حذف %1$s</string>
     <string name="ClearFewChatsTitle">مسح %1$s</string>
     <string name="ClearCacheFewChatsTitle">مسح الذاكرة المؤقتة لـ %1$s</string>
@@ -1198,11 +1198,11 @@
     <string name="Page5Title">قوي</string>
     <string name="Page6Title">تخزين سحابي</string>
     <string name="Page1Message">تطبيق المراسلة **الأسرعُ** عالميًّا.\nإنه **مجانيٌّ** و**آمنٌ** كذلك.</string>
-    <string name="Page2Message">**تيليجرام** يوصل الرسائل\nأسرع من أي تطبيق آخر.</string>
-    <string name="Page3Message">**تيليجرام** يقدم تخزينًا سحابيًا مجانيًا\nغير محدود للمحادثات والوسائط.</string>
-    <string name="Page4Message">يحمي **تيليجرام** رسائلك\nمن هجمات المخترقين.</string>
-    <string name="Page5Message">لا يفرض **تيليجرام** قيودًا على\nحجم وسائطك ومحادثاتك.</string>
-    <string name="Page6Message">**تيليجرام** يتيح لك الوصول\nلرسائلك من أجهزة متعددة.</string>
+    <string name="Page2Message">**ZenGram** يوصل الرسائل\nأسرع من أي تطبيق آخر.</string>
+    <string name="Page3Message">**ZenGram** يقدم تخزينًا سحابيًا مجانيًا\nغير محدود للمحادثات والوسائط.</string>
+    <string name="Page4Message">يحمي **ZenGram** رسائلك\nمن هجمات المخترقين.</string>
+    <string name="Page5Message">لا يفرض **ZenGram** قيودًا على\nحجم وسائطك ومحادثاتك.</string>
+    <string name="Page6Message">**ZenGram** يتيح لك الوصول\nلرسائلك من أجهزة متعددة.</string>
     <string name="StartMessaging">بدء المراسلة</string>
     <!--date formatters-->
     <string name="formatterBoostExpired">MMM dd, yyyy</string>
