@@ -94,7 +94,7 @@ public class ZenGramSettingsActivity extends BaseFragment {
         LinearLayout ghost = addCard(context);
         addSwitch(ghost, "Режим призрака", "Включает локальные функции ZenGram, отмеченные ниже.", "ghost_enabled", false);
         addDivider(ghost, context);
-        addSwitch(ghost, "Архив удалённых сообщений", "Сохраняет полученные сообщения до удаления из локальной истории. Хранится на устройстве.", "ghost_deleted", false);
+        addSwitch(ghost, "Архив удалённых сообщений", "Сохраняет полученные сообщения до удаления из локальной истории. Хранится на устройстве.", "ghost_deleted", true);
         addAction(ghost, "Открыть архив", "Последние сохранённые сообщения на этом устройстве", v -> showDeletedArchive());
         addDivider(ghost, context);
         addSwitch(ghost, "Скрывать статус сети", "Не отправлять online-пакеты и повторно выставлять офлайн после успешной отправки сообщения.", "ghost_online", false);
@@ -367,7 +367,7 @@ public class ZenGramSettingsActivity extends BaseFragment {
     }
 
     private void showDeletedArchive() {
-        if (!preferences.getBoolean("ghost_deleted", false)) {
+        if (!preferences.getBoolean("ghost_deleted", true)) {
             new android.app.AlertDialog.Builder(getParentActivity())
                     .setTitle("Архив выключен")
                     .setMessage("Включи «Архив удалённых сообщений». ZenGram будет сохранять полученные сообщения и сведения о вложениях до удаления из локальной истории.")
