@@ -19532,20 +19532,23 @@ public class MessagesController extends BaseController implements NotificationCe
                 ArrayList<Integer> arrayList = deletedMessages.valueAt(a);
                 getMessagesStorage().getStorageQueue().postRunnable(() -> {
                     // ZenGram: preserve a copy before Telegram removes the message from its local database.
-                    for (int messageId : arrayList) {
-                        try {
-                            TLRPC.Message archivedMessage = key == 0 ? null : getMessagesStorage().getMessage(key, messageId);
-                            if (key == 0) {
-                                MessageObject cachedMessage = dialogMessagesByIds.get(messageId);
-                                if (cachedMessage != null) {
-                                    ZenGramMessageArchive.save(cachedMessage.getDialogId(), cachedMessage.messageOwner);
+                    try {
+                        ArrayList<Long> archiveDialogIds = key == 0
+                                ? getMessagesStorage().getDialogIdsToUpdate(key, arrayList)
+                                : new ArrayList<>();
+                        if (key != 0) archiveDialogIds.add(key);
+                        if (archiveDialogIds != null) {
+                            for (long archiveDialogId : archiveDialogIds) {
+                                for (int messageId : arrayList) {
+                                    TLRPC.Message archivedMessage = getMessagesStorage().getMessage(archiveDialogId, messageId);
+                                    if (archivedMessage != null) {
+                                        ZenGramMessageArchive.save(archiveDialogId, archivedMessage);
+                                    }
                                 }
-                            } else if (archivedMessage != null) {
-                                ZenGramMessageArchive.save(key, archivedMessage);
                             }
-                        } catch (Exception archiveError) {
-                            FileLog.e("ZenGram: could not archive deleted message " + messageId, archiveError);
                         }
+                    } catch (Exception archiveError) {
+                        FileLog.e("ZenGram: could not archive deleted messages", archiveError);
                     }
                     ArrayList<Long> dialogIds = getMessagesStorage().markMessagesAsDeleted(key, arrayList, false, true, 0, 0);
                     getMessagesStorage().updateDialogsWithDeletedMessages(key, -key, arrayList, dialogIds);
