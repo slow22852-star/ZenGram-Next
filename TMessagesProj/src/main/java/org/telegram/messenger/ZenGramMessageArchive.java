@@ -14,11 +14,11 @@ public final class ZenGramMessageArchive {
     private ZenGramMessageArchive() {}
 
     public static void save(long dialogId, TLRPC.Message message) {
-        if (message == null || message.out) return;
+        if (message == null) return;
         Context context = ApplicationLoader.applicationContext;
         if (context == null) return;
         SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        if (!prefs.getBoolean("ghost_enabled", false) || !prefs.getBoolean("ghost_deleted", false)) return;
+        if (!prefs.getBoolean("ghost_deleted", false)) return;
         try {
             String body = message.message == null ? "" : message.message;
             String media = message.media == null ? "" : message.media.getClass().getSimpleName();
