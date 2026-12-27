@@ -90,10 +90,12 @@ public class ZenGramSettingsActivity extends BaseFragment {
         LinearLayout ghost = addCard(context);
         addSwitch(ghost, "Режим призрака", "Включает локальные функции ZenGram, отмеченные ниже.", "ghost_enabled", false);
         addDivider(ghost, context);
-        addSwitch(ghost, "Архив удалённых сообщений", "Сохраняет входящий текст локально до удаления из истории чата.", "ghost_deleted", false);
+        addSwitch(ghost, "Архив удалённых сообщений", "Сохраняет полученные сообщения до удаления из локальной истории. Хранится на устройстве.", "ghost_deleted", false);
         addAction(ghost, "Открыть архив", "Последние сохранённые сообщения на этом устройстве", v -> showDeletedArchive());
         addDivider(ghost, context);
-        addSwitch(ghost, "Не отправлять отметку прочтения", "ZenGram не отправляет обычное подтверждение прочтения, пока режим призрака включён.", "ghost_read", false);
+        addSwitch(ghost, "Не отправлять online-пакеты", "Не отправляет запрос активности при открытии ZenGram. Отправка сообщений всё равно может показать вас онлайн.", "ghost_online", false);
+        addDivider(ghost, context);
+        addSwitch(ghost, "Не отправлять отметку прочтения", "Блокирует подтверждения прочтения и прослушивания в поддерживаемых обычных чатах.", "ghost_read", false);
         addDivider(ghost, context);
         addSwitch(ghost, "Не отправлять индикатор набора", "Отключает отправку статуса «печатает…» и действий записи.", "ghost_typing", false);
         addAction(ghost, "Скрыть статус онлайн", "Открыть серверное правило видимости Telegram", v -> presentFragment(new PrivacyControlActivity(org.telegram.messenger.ContactsController.PRIVACY_RULES_TYPE_LASTSEEN)));
@@ -308,7 +310,9 @@ public class ZenGramSettingsActivity extends BaseFragment {
                 long deletedAt = item.optLong("deleted_at", 0);
                 text.append("Удалено · ").append(deletedAt > 0 ? format.format(new Date(deletedAt)) : "дата неизвестна")
                         .append("\n").append(item.optString("text", ""))
+                        .append(item.optString("media", "").isEmpty() ? "" : "\nВложение: " + item.optString("media"))
                         .append("\nДиалог: ").append(item.optLong("dialog_id", 0))
+                        .append(" · ID: ").append(item.optInt("message_id", 0))
                         .append("\n\n");
             }
             new android.app.AlertDialog.Builder(getParentActivity())
