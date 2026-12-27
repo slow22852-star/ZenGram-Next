@@ -429,7 +429,9 @@ public class ConnectionsManager extends BaseController {
                 android.content.SharedPreferences ghostPrefs = appContext.getSharedPreferences("zengram_settings", android.content.Context.MODE_PRIVATE);
                 boolean ghostEnabled = ghostPrefs.getBoolean("ghost_enabled", false);
 
-                if (ghostEnabled && ghostPrefs.getBoolean("ghost_typing", false)
+                boolean suppressTyping = ghostPrefs.getBoolean("ghost_typing", false);
+                boolean suppressUploadStatus = ghostPrefs.getBoolean("ghost_upload", false);
+                if (ghostEnabled && (suppressTyping || suppressUploadStatus)
                         && (object instanceof TLRPC.TL_messages_setTyping
                         || object instanceof TLRPC.TL_messages_setEncryptedTyping)) {
                     return;
