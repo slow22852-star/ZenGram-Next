@@ -9542,9 +9542,14 @@ public class MessagesController extends BaseController implements NotificationCe
         }
         SharedPreferences zenGramPreferences = ApplicationLoader.applicationContext
                 .getSharedPreferences("zengram_settings", Context.MODE_PRIVATE);
-        if (zenGramPreferences.getBoolean("ghost_enabled", false)
-                && zenGramPreferences.getBoolean("ghost_typing", false)) {
-            return false;
+        if (zenGramPreferences.getBoolean("ghost_enabled", false)) {
+            boolean blockTyping = zenGramPreferences.getBoolean("ghost_typing", false)
+                    && (action == 0 || action == 1 || action == 2 || action == 7);
+            boolean blockUpload = zenGramPreferences.getBoolean("ghost_upload", false)
+                    && (action == 3 || action == 4 || action == 5 || action == 8 || action == 9);
+            if (blockTyping || blockUpload) {
+                return false;
+            }
         }
         final long selfId = UserConfig.getInstance(UserConfig.selectedAccount).getClientUserId();
         if (dialogId == selfId) {
