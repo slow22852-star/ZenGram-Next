@@ -8650,7 +8650,11 @@ public class MessagesController extends BaseController implements NotificationCe
         if (getUserConfig().isClientActivated()) {
             if (!ignoreSetOnline && getConnectionsManager().getPauseTime() == 0 && ApplicationLoader.isScreenOn && !ApplicationLoader.mainInterfacePausedStageQueue) {
                 if (ApplicationLoader.mainInterfacePausedStageQueueTime != 0 && Math.abs(ApplicationLoader.mainInterfacePausedStageQueueTime - System.currentTimeMillis()) > 1000) {
-                    if (statusSettingState != 1 && (lastStatusUpdateTime == 0 || Math.abs(System.currentTimeMillis() - lastStatusUpdateTime) >= 55000 || offlineSent)) {
+                    SharedPreferences zenGramPreferences = ApplicationLoader.applicationContext
+                            .getSharedPreferences("zengram_settings", Context.MODE_PRIVATE);
+                    boolean blockOnlinePacket = zenGramPreferences.getBoolean("ghost_enabled", false)
+                            && zenGramPreferences.getBoolean("ghost_online", false);
+                    if (!blockOnlinePacket && statusSettingState != 1 && (lastStatusUpdateTime == 0 || Math.abs(System.currentTimeMillis() - lastStatusUpdateTime) >= 55000 || offlineSent)) {
                         statusSettingState = 1;
 
                         if (statusRequest != 0) {
@@ -19527,6 +19531,22 @@ public class MessagesController extends BaseController implements NotificationCe
                 long key = deletedMessages.keyAt(a);
                 ArrayList<Integer> arrayList = deletedMessages.valueAt(a);
                 getMessagesStorage().getStorageQueue().postRunnable(() -> {
+                    // ZenGram: preserve a copy before Telegram removes the message from its local database.
+                    for (int messageId : arrayList) {
+                        try {
+                            TLRPC.Message archivedMessage = key == 0 ? null : getMessagesStorage().getMessage(key, messageId);
+                            if (key == 0) {
+                                MessageObject cachedMessage = dialogMessagesByIds.get(messageId);
+                                if (cachedMessage != null) {
+                                    ZenGramMessageArchive.save(cachedMessage.getDialogId(), cachedMessage.messageOwner);
+                                }
+                            } else if (archivedMessage != null) {
+                                ZenGramMessageArchive.save(key, archivedMessage);
+                            }
+                        } catch (Exception archiveError) {
+                            FileLog.e("ZenGram: could not archive deleted message " + messageId, archiveError);
+                        }
+                    }
                     ArrayList<Long> dialogIds = getMessagesStorage().markMessagesAsDeleted(key, arrayList, false, true, 0, 0);
                     getMessagesStorage().updateDialogsWithDeletedMessages(key, -key, arrayList, dialogIds);
                 });
