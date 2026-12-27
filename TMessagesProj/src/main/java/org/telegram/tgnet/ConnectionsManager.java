@@ -432,9 +432,9 @@ public class ConnectionsManager extends BaseController {
                 boolean blockTyping = ghostPrefs.getBoolean("ghost_typing", false);
                 boolean blockUpload = ghostPrefs.getBoolean("ghost_upload", false);
 
-                if (object instanceof TLRPC.TL_account_updateStatus
+                if (object instanceof TL_account.updateStatus
                         && ghostPrefs.getBoolean("ghost_online", false)) {
-                    ((TLRPC.TL_account_updateStatus) object).offline = true;
+                    ((TL_account.updateStatus) object).offline = true;
                 }
 
                 if (object instanceof TLRPC.TL_messages_setTyping
