@@ -8641,9 +8641,25 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     public void refreshZenGramOnlineStatus() {
-        lastStatusUpdateTime = 0;
-        statusSettingState = 0;
-        updateTimerProc();
+        if (!getUserConfig().isClientActivated()) {
+            return;
+        }
+        if (statusRequest != 0) {
+            getConnectionsManager().cancelRequest(statusRequest, true);
+        }
+        SharedPreferences preferences = ApplicationLoader.applicationContext
+                .getSharedPreferences("zengram_settings", Context.MODE_PRIVATE);
+        TL_account.updateStatus request = new TL_account.updateStatus();
+        request.offline = preferences.getBoolean("ghost_online", false);
+        statusSettingState = 1;
+        statusRequest = getConnectionsManager().sendRequest(request, (response, error) -> {
+            if (error == null) {
+                lastStatusUpdateTime = System.currentTimeMillis();
+                offlineSent = false;
+            }
+            statusSettingState = 0;
+            statusRequest = 0;
+        });
     }
 
     public void updateTimerProc() {
