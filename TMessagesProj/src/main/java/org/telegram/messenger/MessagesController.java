@@ -19533,17 +19533,18 @@ public class MessagesController extends BaseController implements NotificationCe
                 getMessagesStorage().getStorageQueue().postRunnable(() -> {
                     // ZenGram: preserve a copy before Telegram removes the message from its local database.
                     try {
-                        ArrayList<Long> archiveDialogIds = key == 0
-                                ? getMessagesStorage().getDialogIdsToUpdate(key, arrayList)
-                                : new ArrayList<>();
-                        if (key != 0) archiveDialogIds.add(key);
-                        if (archiveDialogIds != null) {
-                            for (long archiveDialogId : archiveDialogIds) {
-                                for (int messageId : arrayList) {
-                                    TLRPC.Message archivedMessage = getMessagesStorage().getMessage(archiveDialogId, messageId);
-                                    if (archivedMessage != null) {
-                                        ZenGramMessageArchive.save(archiveDialogId, archivedMessage);
-                                    }
+                        for (int messageId : arrayList) {
+                            if (key == 0) {
+                                // Private-chat delete updates do not carry a dialog id.
+                                // Use the cached MessageObject to resolve the original dialog safely.
+                                MessageObject cachedMessage = dialogMessagesByIds.get(messageId);
+                                if (cachedMessage != null) {
+                                    ZenGramMessageArchive.save(cachedMessage.getDialogId(), cachedMessage.messageOwner);
+                                }
+                            } else {
+                                TLRPC.Message archivedMessage = getMessagesStorage().getMessage(key, messageId);
+                                if (archivedMessage != null) {
+                                    ZenGramMessageArchive.save(key, archivedMessage);
                                 }
                             }
                         }
