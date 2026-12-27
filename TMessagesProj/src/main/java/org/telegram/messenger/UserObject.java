@@ -9,6 +9,8 @@
 package org.telegram.messenger;
 
 import android.text.TextUtils;
+import android.content.Context;
+import android.content.SharedPreferences;
 
 import androidx.annotation.NonNull;
 
@@ -80,7 +82,22 @@ public class UserObject {
             return LocaleController.getString(R.string.HiddenName);
         }
         String name = AndroidUtilities.removeRTL(AndroidUtilities.removeDiacritics(ContactsController.formatName(user.first_name, user.last_name)));
-        return name.length() != 0 || TextUtils.isEmpty(user.phone) ? name : PhoneFormat.getInstance().format("+" + user.phone);
+        String result = name.length() != 0 || TextUtils.isEmpty(user.phone) ? name : PhoneFormat.getInstance().format("+" + user.phone);
+        try {
+            if (user.id == UserConfig.getInstance(UserConfig.selectedAccount).getClientUserId()
+                    && ApplicationLoader.applicationContext != null) {
+                SharedPreferences visualPrefs = ApplicationLoader.applicationContext
+                        .getSharedPreferences("zengram_settings", Context.MODE_PRIVATE);
+                if (visualPrefs.getBoolean("premium_visual", false)) {
+                    String visualEmoji = visualPrefs.getString("visual_name_emoji", "");
+                    if (!TextUtils.isEmpty(visualEmoji)) {
+                        result = result + " " + visualEmoji;
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return result;
     }
 
     public static String getPublicUsername(TLRPC.User user, boolean editable) {
