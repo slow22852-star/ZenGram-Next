@@ -288,7 +288,7 @@ public class ZenGramSettingsActivity extends BaseFragment {
         if (!preferences.getBoolean("ghost_deleted", false)) {
             new android.app.AlertDialog.Builder(getParentActivity())
                     .setTitle("Архив выключен")
-                    .setMessage("Включи «Архив удалённых сообщений». С этого момента ZenGram будет сохранять входящий текст, который успел получить до удаления.")
+                    .setMessage("Включи «Архив удалённых сообщений». ZenGram будет сохранять полученные сообщения и сведения о вложениях до удаления из локальной истории.")
                     .setPositiveButton("Понятно", null)
                     .show();
             return;
@@ -298,7 +298,7 @@ public class ZenGramSettingsActivity extends BaseFragment {
             if (archive.length() == 0) {
                 new android.app.AlertDialog.Builder(getParentActivity())
                         .setTitle("Архив пуст")
-                        .setMessage("Новые входящие текстовые сообщения будут появляться здесь, если отправитель удалит их после доставки в ZenGram.")
+                        .setMessage("Здесь появятся сообщения, которые ZenGram успел сохранить до получения события удаления.")
                         .setPositiveButton("ОК", null)
                         .show();
                 return;
@@ -311,6 +311,9 @@ public class ZenGramSettingsActivity extends BaseFragment {
                 text.append("Удалено · ").append(deletedAt > 0 ? format.format(new Date(deletedAt)) : "дата неизвестна")
                         .append("\n").append(item.optString("text", ""))
                         .append(item.optString("media", "").isEmpty() ? "" : "\nВложение: " + item.optString("media"))
+                        .append(item.optString("media_name", "").isEmpty() ? "" : "\nИмя файла: " + item.optString("media_name"))
+                        .append(item.optString("media_mime", "").isEmpty() ? "" : "\nТип: " + item.optString("media_mime"))
+                        .append(item.optLong("media_size", 0) <= 0 ? "" : "\nРазмер: " + android.text.format.Formatter.formatShortFileSize(getParentActivity(), item.optLong("media_size", 0)))
                         .append("\nДиалог: ").append(item.optLong("dialog_id", 0))
                         .append(" · ID: ").append(item.optInt("message_id", 0))
                         .append("\n\n");
